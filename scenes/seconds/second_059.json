@@ -1,0 +1,26 @@
+{
+  "scene_id": "second_059",
+  "audio_timestamp": 59,
+  "beat_id": "F016",
+  "beat_timestamp_start": 58.14,
+  "beat_timestamp_end": 62.016,
+  "second_within_beat": 0.86,
+  "narration_segment": "Show two possible outcomes of the coin toss without revealing the result yet.",
+  "visual_description": "Show two possible outcomes of the coin toss without revealing the result yet.",
+  "character": {
+    "pose": "observer_stand",
+    "expression": "neutral"
+  },
+  "environment": {
+    "background": "#F7EEDD",
+    "style": "2d_geometric_upa"
+  },
+  "camera": {
+    "movement": "static",
+    "zoom": 1.0
+  },
+  "animation": {
+    "style": "2d_geometric",
+    "fps": 30
+  }
+}

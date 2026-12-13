@@ -1,0 +1,26 @@
+{
+  "scene_id": "second_065",
+  "audio_timestamp": 65,
+  "beat_id": "F017",
+  "beat_timestamp_start": 62.016,
+  "beat_timestamp_end": 65.892,
+  "second_within_beat": 2.984,
+  "narration_segment": "Freeze the coin dramatically in the air. Display the Persian text: «شیر یا خط?»",
+  "visual_description": "Freeze the coin dramatically in the air. Display the Persian text: «شیر یا خط?»",
+  "character": {
+    "pose": "observer_stand",
+    "expression": "neutral"
+  },
+  "environment": {
+    "background": "#F7EEDD",
+    "style": "2d_geometric_upa"
+  },
+  "camera": {
+    "movement": "static",
+    "zoom": 1.0
+  },
+  "animation": {
+    "style": "2d_geometric",
+    "fps": 30
+  }
+}

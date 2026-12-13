@@ -1,0 +1,26 @@
+{
+  "scene_id": "second_085",
+  "audio_timestamp": 85,
+  "beat_id": "F022",
+  "beat_timestamp_start": 81.396,
+  "beat_timestamp_end": 85.272,
+  "second_within_beat": 3.604,
+  "narration_segment": "The opponent receives one die, while the main character receives two dice.",
+  "visual_description": "The opponent receives one die, while the main character receives two dice.",
+  "character": {
+    "pose": "observer_stand",
+    "expression": "neutral"
+  },
+  "environment": {
+    "background": "#F7EEDD",
+    "style": "2d_geometric_upa"
+  },
+  "camera": {
+    "movement": "static",
+    "zoom": 1.0
+  },
+  "animation": {
+    "style": "2d_geometric",
+    "fps": 30
+  }
+}

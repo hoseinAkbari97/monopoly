@@ -1,0 +1,26 @@
+{
+  "scene_id": "second_024",
+  "audio_timestamp": 24,
+  "beat_id": "F007",
+  "beat_timestamp_start": 23.256,
+  "beat_timestamp_end": 27.132,
+  "second_within_beat": 0.744,
+  "narration_segment": "Show the rulebook opening. Both players receive identical rule symbols.",
+  "visual_description": "Show the rulebook opening. Both players receive identical rule symbols.",
+  "character": {
+    "pose": "observer_stand",
+    "expression": "neutral"
+  },
+  "environment": {
+    "background": "#F7EEDD",
+    "style": "2d_geometric_upa"
+  },
+  "camera": {
+    "movement": "static",
+    "zoom": 1.0
+  },
+  "animation": {
+    "style": "2d_geometric",
+    "fps": 30
+  }
+}

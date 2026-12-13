@@ -1,0 +1,26 @@
+{
+  "scene_id": "second_015",
+  "audio_timestamp": 15,
+  "beat_id": "F004",
+  "beat_timestamp_start": 11.628,
+  "beat_timestamp_end": 15.504,
+  "second_within_beat": 3.372,
+  "narration_segment": "A trophy or victory symbol appears above the Monopoly board.",
+  "visual_description": "A trophy or victory symbol appears above the Monopoly board.",
+  "character": {
+    "pose": "observer_stand",
+    "expression": "neutral"
+  },
+  "environment": {
+    "background": "#F7EEDD",
+    "style": "2d_geometric_upa"
+  },
+  "camera": {
+    "movement": "static",
+    "zoom": 1.0
+  },
+  "animation": {
+    "style": "2d_geometric",
+    "fps": 30
+  }
+}

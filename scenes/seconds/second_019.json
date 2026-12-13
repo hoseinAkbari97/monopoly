@@ -1,0 +1,26 @@
+{
+  "scene_id": "second_019",
+  "audio_timestamp": 19,
+  "beat_id": "F005",
+  "beat_timestamp_start": 15.504,
+  "beat_timestamp_end": 19.38,
+  "second_within_beat": 3.496,
+  "narration_segment": "Both players move their game tokens toward the objective.",
+  "visual_description": "Both players move their game tokens toward the objective.",
+  "character": {
+    "pose": "observer_stand",
+    "expression": "neutral"
+  },
+  "environment": {
+    "background": "#F7EEDD",
+    "style": "2d_geometric_upa"
+  },
+  "camera": {
+    "movement": "static",
+    "zoom": 1.0
+  },
+  "animation": {
+    "style": "2d_geometric",
+    "fps": 30
+  }
+}

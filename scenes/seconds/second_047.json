@@ -1,0 +1,26 @@
+{
+  "scene_id": "second_047",
+  "audio_timestamp": 47,
+  "beat_id": "F013",
+  "beat_timestamp_start": 46.512,
+  "beat_timestamp_end": 50.388,
+  "second_within_beat": 0.488,
+  "narration_segment": "Close-up of the coin between the fingers.",
+  "visual_description": "Close-up of the coin between the fingers.",
+  "character": {
+    "pose": "observer_stand",
+    "expression": "neutral"
+  },
+  "environment": {
+    "background": "#F7EEDD",
+    "style": "2d_geometric_upa"
+  },
+  "camera": {
+    "movement": "static",
+    "zoom": 1.0
+  },
+  "animation": {
+    "style": "2d_geometric",
+    "fps": 30
+  }
+}

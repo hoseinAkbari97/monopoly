@@ -1,0 +1,26 @@
+{
+  "scene_id": "second_112",
+  "audio_timestamp": 112,
+  "beat_id": "F029",
+  "beat_timestamp_start": 108.528,
+  "beat_timestamp_end": 112.404,
+  "second_within_beat": 3.472,
+  "narration_segment": "Close-up of the main character adjusting his glasses with a curious or slightly surprised expression.",
+  "visual_description": "Close-up of the main character adjusting his glasses with a curious or slightly surprised expression.",
+  "character": {
+    "pose": "observer_stand",
+    "expression": "neutral"
+  },
+  "environment": {
+    "background": "#F7EEDD",
+    "style": "2d_geometric_upa"
+  },
+  "camera": {
+    "movement": "static",
+    "zoom": 1.0
+  },
+  "animation": {
+    "style": "2d_geometric",
+    "fps": 30
+  }
+}

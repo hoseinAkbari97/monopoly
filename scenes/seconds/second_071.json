@@ -1,0 +1,26 @@
+{
+  "scene_id": "second_071",
+  "audio_timestamp": 71,
+  "beat_id": "F019",
+  "beat_timestamp_start": 69.768,
+  "beat_timestamp_end": 73.644,
+  "second_within_beat": 1.232,
+  "narration_segment": "The balanced scale suddenly tilts. The visual atmosphere communicates that the rules are no longer equal.",
+  "visual_description": "The balanced scale suddenly tilts. The visual atmosphere communicates that the rules are no longer equal.",
+  "character": {
+    "pose": "observer_stand",
+    "expression": "neutral"
+  },
+  "environment": {
+    "background": "#F7EEDD",
+    "style": "2d_geometric_upa"
+  },
+  "camera": {
+    "movement": "static",
+    "zoom": 1.0
+  },
+  "animation": {
+    "style": "2d_geometric",
+    "fps": 30
+  }
+}

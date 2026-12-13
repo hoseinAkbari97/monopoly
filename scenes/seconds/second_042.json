@@ -1,0 +1,26 @@
+{
+  "scene_id": "second_042",
+  "audio_timestamp": 42,
+  "beat_id": "F011",
+  "beat_timestamp_start": 38.76,
+  "beat_timestamp_end": 42.636,
+  "second_within_beat": 3.24,
+  "narration_segment": "Show a balanced scale representing apparently fair competition.",
+  "visual_description": "Show a balanced scale representing apparently fair competition.",
+  "character": {
+    "pose": "observer_stand",
+    "expression": "neutral"
+  },
+  "environment": {
+    "background": "#F7EEDD",
+    "style": "2d_geometric_upa"
+  },
+  "camera": {
+    "movement": "static",
+    "zoom": 1.0
+  },
+  "animation": {
+    "style": "2d_geometric",
+    "fps": 30
+  }
+}
