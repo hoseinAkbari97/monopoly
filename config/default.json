@@ -1,0 +1,17 @@
+{
+  "resolution": [1920, 1080],
+  "fps": 30,
+  "background": "#F7EEDD",
+  "codec_video": "libx264",
+  "codec_audio": "aac",
+  "audio_sample_rate": 48000,
+  "audio_bitrate": "192k",
+  "crf": 18,
+  "preset": "medium",
+  "scene_target_min": 3.0,
+  "scene_target_max": 5.0,
+  "scene_hard_min": 1.5,
+  "scene_hard_max": 6.5,
+  "preview_scale": 0.5,
+  "seed": 42
+}

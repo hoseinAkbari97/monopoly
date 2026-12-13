@@ -1,0 +1,15 @@
+{
+  "scene_id": "SC002",
+  "duration": 5.0,
+  "audio_start": 5.0,
+  "audio_end": 10.0,
+  "narration": "The main character stands beside a Monopoly board observing the play.",
+  "visual_description": "The character observing two players with unequal amounts of money.",
+  "animation": {
+    "style": "2d_geometric",
+    "fps": 30
+  },
+  "audio_fade_in": 0.1,
+  "audio_fade_out": 0.1,
+  "subtitles": false
+}

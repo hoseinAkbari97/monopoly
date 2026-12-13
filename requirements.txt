@@ -1,0 +1,8 @@
+# Core rendering + orchestration (all local, offline-capable)
+Pillow>=10.0
+pydantic>=2.0
+# Optional: word-level forced alignment from a supplied recording.
+# Install only if you want Whisper-based alignment (downloads a model once):
+# faster-whisper>=1.0
+# Test suite:
+# pytest>=8.0
