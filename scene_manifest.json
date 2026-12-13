@@ -53,9 +53,549 @@
       "audio_fade_in": 0.1,
       "audio_fade_out": 0.1,
       "subtitles": false
+    },
+    {
+      "scene_id": "SC004",
+      "duration": 3.876,
+      "audio_start": 0.0,
+      "audio_end": 3.876,
+      "narration": "Frame The Hook: Warm cream background; Observer enters from side, curious lo...",
+      "visual_description": "Warm cream background; Observer enters from side, curious look; Monopoly board unfolds; camera push-in.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC005",
+      "duration": 3.876,
+      "audio_start": 3.876,
+      "audio_end": 7.752,
+      "narration": "Frame The Invitation: Observer points toward board; second anonymous player appear...",
+      "visual_description": "Observer points toward board; second anonymous player appears opposite; both look at board.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC006",
+      "duration": 3.876,
+      "audio_start": 7.752,
+      "audio_end": 11.628,
+      "narration": "Frame Two Competitors: Both players sit opposite each other with separate pieces; s...",
+      "visual_description": "Both players sit opposite each other with separate pieces; symmetrical composition.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC007",
+      "duration": 3.876,
+      "audio_start": 11.628,
+      "audio_end": 15.504,
+      "narration": "Frame The Objective: Miniature trophy appears above center of board; both players...",
+      "visual_description": "Miniature trophy appears above center of board; both players look toward it.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC008",
+      "duration": 3.876,
+      "audio_start": 15.504,
+      "audio_end": 19.38,
+      "narration": "Frame The Race: Two playing pieces move toward trophy from opposite sides; s...",
+      "visual_description": "Two playing pieces move toward trophy from opposite sides; subtle anticipation animation.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC009",
+      "duration": 3.876,
+      "audio_start": 19.38,
+      "audio_end": 23.256,
+      "narration": "Frame Complete Strangers: Players look at each other awkwardly; small question marks a...",
+      "visual_description": "Players look at each other awkwardly; small question marks above their heads.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC010",
+      "duration": 3.876,
+      "audio_start": 23.256,
+      "audio_end": 27.132,
+      "narration": "Frame Same Rules: Large floating rulebook above board; identical rule icons on...",
+      "visual_description": "Large floating rulebook above board; identical rule icons on both sides.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC011",
+      "duration": 3.876,
+      "audio_start": 27.132,
+      "audio_end": 31.008,
+      "narration": "Frame Identical Board: Top-down camera view; both players facing same board with id...",
+      "visual_description": "Top-down camera view; both players facing same board with identical starting conditions.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC012",
+      "duration": 3.876,
+      "audio_start": 31.008,
+      "audio_end": 34.884,
+      "narration": "Frame Equal Opportunities: Two identical starting positions highlighted; two identical ...",
+      "visual_description": "Two identical starting positions highlighted; two identical playing pieces on equally sized starting spaces.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC013",
+      "duration": 3.876,
+      "audio_start": 34.884,
+      "audio_end": 38.76,
+      "narration": "Frame Luck and Skill: Split composition: dice symbol for luck on one side, chess-l...",
+      "visual_description": "Split composition: dice symbol for luck on one side, chess-like strategy symbol for skill on other; balance.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC014",
+      "duration": 3.876,
+      "audio_start": 38.76,
+      "audio_end": 42.636,
+      "narration": "Frame The Fair Competition: Both players preparing; visual balance scale between them ho...",
+      "visual_description": "Both players preparing; visual balance scale between them horizontal; character observes confidently.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC015",
+      "duration": 3.876,
+      "audio_start": 42.636,
+      "audio_end": 46.512,
+      "narration": "Frame Something Is About to Happen: Environment slightly darker; close-up of table; hand enters ...",
+      "visual_description": "Environment slightly darker; close-up of table; hand enters holding a coin; suspense built.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC016",
+      "duration": 3.876,
+      "audio_start": 46.512,
+      "audio_end": 50.388,
+      "narration": "Frame The Coin: Large detailed coin between fingers; camera moves closer; dr...",
+      "visual_description": "Large detailed coin between fingers; camera moves closer; dramatic spotlight.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC017",
+      "duration": 3.876,
+      "audio_start": 50.388,
+      "audio_end": 54.264,
+      "narration": "Frame The Toss: Coin thrown into air in slow motion; motion trails and subtl...",
+      "visual_description": "Coin thrown into air in slow motion; motion trails and subtle rotational animation.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC018",
+      "duration": 3.876,
+      "audio_start": 54.264,
+      "audio_end": 58.14,
+      "narration": "Frame Suspended in Midair: Coin spins above Monopoly board; main character and opponent...",
+      "visual_description": "Coin spins above Monopoly board; main character and opponent look upward.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC019",
+      "duration": 3.876,
+      "audio_start": 58.14,
+      "audio_end": 62.016,
+      "narration": "Frame Heads or Tails?: Coin rotating; two possible outcomes (heads/tails) visualize...",
+      "visual_description": "Coin rotating; two possible outcomes (heads/tails) visualized without revealing result.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC020",
+      "duration": 3.876,
+      "audio_start": 62.016,
+      "audio_end": 65.892,
+      "narration": "Frame The Question: Coin freezes momentarily in air; Persian text \u00ab\u0634\u06cc\u0631 \u06cc\u0627 \u062e\u0637?\u00bb d...",
+      "visual_description": "Coin freezes momentarily in air; Persian text \u00ab\u0634\u06cc\u0631 \u06cc\u0627 \u062e\u0637?\u00bb displayed as strong visual pause.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC021",
+      "duration": 3.876,
+      "audio_start": 65.892,
+      "audio_end": 69.768,
+      "narration": "Frame The Winning Result: Coin lands; main character wins toss; dramatic but tasteful ...",
+      "visual_description": "Coin lands; main character wins toss; dramatic but tasteful visual effect.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC022",
+      "duration": 3.876,
+      "audio_start": 69.768,
+      "audio_end": 73.644,
+      "narration": "Frame The Rules Change: Scale from earlier tilts; mysterious hand changes rules; mai...",
+      "visual_description": "Scale from earlier tilts; mysterious hand changes rules; main character looks confused.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC023",
+      "duration": 3.876,
+      "audio_start": 73.644,
+      "audio_end": 77.52,
+      "narration": "Frame Double Starting Money: Two piles of money; main character receives large pile; oppo...",
+      "visual_description": "Two piles of money; main character receives large pile; opponent receives half size; 2:1 ratio visualized.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC024",
+      "duration": 3.876,
+      "audio_start": 77.52,
+      "audio_end": 81.396,
+      "narration": "Frame Money Comparison: Close-up comparison; main character's pile twice as large; c...",
+      "visual_description": "Close-up comparison; main character's pile twice as large; clear 2X indicator.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC025",
+      "duration": 3.876,
+      "audio_start": 81.396,
+      "audio_end": 85.272,
+      "narration": "Frame One Die vs Two Dice: Opponent holds one die; main character holds two dice; split...",
+      "visual_description": "Opponent holds one die; main character holds two dice; split-screen composition.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC026",
+      "duration": 3.876,
+      "audio_start": 85.272,
+      "audio_end": 89.148,
+      "narration": "Frame Rolling Advantage: Main character throws two dice simultaneously; opponent thro...",
+      "visual_description": "Main character throws two dice simultaneously; opponent throws one; dice move dynamically.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC027",
+      "duration": 3.876,
+      "audio_start": 89.148,
+      "audio_end": 93.024,
+      "narration": "Frame Crossing GO: Top-down board view; main character's token approaches and c...",
+      "visual_description": "Top-down board view; main character's token approaches and crosses GO; GO space highlighted.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC028",
+      "duration": 3.876,
+      "audio_start": 93.024,
+      "audio_end": 96.9,
+      "narration": "Frame Double Income: Large flow of banknotes appears as main character crosses GO...",
+      "visual_description": "Large flow of banknotes appears as main character crosses GO; opponent receives smaller amount.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC029",
+      "duration": 3.876,
+      "audio_start": 96.9,
+      "audio_end": 100.776,
+      "narration": "Frame The Wealth Gap Begins: Both players' money piles side by side; difference much more...",
+      "visual_description": "Both players' money piles side by side; difference much more noticeable; character surprised.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC030",
+      "duration": 3.876,
+      "audio_start": 100.776,
+      "audio_end": 104.652,
+      "narration": "Frame The Advantage Accumulates: Dynamic time-lapse; money piles grow, properties appear arou...",
+      "visual_description": "Dynamic time-lapse; money piles grow, properties appear around main character; opponent side empty.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC031",
+      "duration": 3.876,
+      "audio_start": 104.652,
+      "audio_end": 108.528,
+      "narration": "Frame The Game Is No Longer Equal: Wide symmetrical composition from F003; but visual balance b...",
+      "visual_description": "Wide symmetrical composition from F003; but visual balance broken; main character has more money, two dice, more opportunities.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC032",
+      "duration": 3.876,
+      "audio_start": 108.528,
+      "audio_end": 112.404,
+      "narration": "Frame The Observer's Reaction: Close-up of Observer; adjusts asymmetrical glasses; subtle q...",
+      "visual_description": "Close-up of Observer; adjusts asymmetrical glasses; subtle questioning expression; suggests something wrong.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
+    },
+    {
+      "scene_id": "SC033",
+      "duration": 3.876,
+      "audio_start": 112.404,
+      "audio_end": 116.28,
+      "narration": "Frame Transition to the Next Section: Monopoly board fills screen; two players visible with unequa...",
+      "visual_description": "Monopoly board fills screen; two players visible with unequal advantages; camera slowly zooms toward board; suspenseful composition.",
+      "character": null,
+      "environment": null,
+      "camera": null,
+      "animation": {
+        "style": "2d_geometric",
+        "fps": 30
+      },
+      "audio_fade_in": 0.1,
+      "audio_fade_out": 0.1,
+      "subtitles": false
     }
   ],
-  "total_narration_seconds": 15.0,
+  "total_narration_seconds": 131.28000000000006,
   "total_video_seconds": 15.0,
   "last_updated": "2026-12-12T09:32:32.331777Z",
   "version": 1

@@ -1,0 +1,21 @@
+# Output files
+/output
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+**/.python_cache/
+
+# Temporary audio
+scenes/*/audio.wav
+
+# User specific
+*.env
+
+# Images
+*.jpeg
+*.jpg
+*.png
+
+# FFT

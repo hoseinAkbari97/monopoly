@@ -1,0 +1,18 @@
+{
+  "scene_id": "SC020",
+  "duration": 3.876,
+  "audio_start": 62.016,
+  "audio_end": 65.892,
+  "narration": "Frame The Question: Coin freezes momentarily in air; Persian text \u00ab\u0634\u06cc\u0631 \u06cc\u0627 \u062e\u0637?\u00bb d...",
+  "visual_description": "Coin freezes momentarily in air; Persian text \u00ab\u0634\u06cc\u0631 \u06cc\u0627 \u062e\u0637?\u00bb displayed as strong visual pause.",
+  "character": null,
+  "environment": null,
+  "camera": null,
+  "animation": {
+    "style": "2d_geometric",
+    "fps": 30
+  },
+  "audio_fade_in": 0.1,
+  "audio_fade_out": 0.1,
+  "subtitles": false
+}

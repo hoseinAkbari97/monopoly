@@ -1,0 +1,18 @@
+{
+  "scene_id": "SC022",
+  "duration": 3.876,
+  "audio_start": 69.768,
+  "audio_end": 73.644,
+  "narration": "Frame The Rules Change: Scale from earlier tilts; mysterious hand changes rules; mai...",
+  "visual_description": "Scale from earlier tilts; mysterious hand changes rules; main character looks confused.",
+  "character": null,
+  "environment": null,
+  "camera": null,
+  "animation": {
+    "style": "2d_geometric",
+    "fps": 30
+  },
+  "audio_fade_in": 0.1,
+  "audio_fade_out": 0.1,
+  "subtitles": false
+}
