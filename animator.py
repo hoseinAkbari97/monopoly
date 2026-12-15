@@ -75,6 +75,8 @@ def group_beats(seconds):
             key = "COINFLIP"
         elif 22 <= n <= 37:
             key = "BLACKBOARD"
+        elif 38 <= n <= 49:
+            key = "GAMEBOARD"
         else:
             key = s["beat"]["id"]
         if groups and groups[-1]["id"] == key:
@@ -1766,6 +1768,595 @@ def make_blackboard_scene(seconds, tracker, cfg):
     return g
 
 
+# ---- GAME BOARD scene: seconds 38-49, no players ----
+# A big detailed Monopoly board on the left and a score panel on the right.
+# Blue is YOU. You buy many properties (with real street names), collect
+# capital and the confidence gauge rises toward the victory trophy.
+PLAYER_BLUE = "#1E63D6"
+PLAYER_BLUE_DARK = "#12438F"
+RIVAL_CORAL = "#E4572E"
+GROUP_HEX = {
+    "brown": "#8B5A2B", "lblue": "#8ED1E8", "pink": "#D93A8C",
+    "orange": "#F08A24", "red": "#E23B2E", "yellow": "#F2D02E",
+    "green": "#2FA34A", "dblue": "#1F5FBF", "rail": "#5A5A5A",
+    "util": "#7A7A7A",
+}
+# (kind, short label, color group, price)
+BOARD_TILES = [
+    ("corner", "GO", None, 0),
+    ("prop", "MEDITERRANEAN\nAVE", "brown", 60),
+    ("chest", "COMMUNITY\nCHEST", None, 0),
+    ("prop", "BALTIC\nAVE", "brown", 60),
+    ("tax", "INCOME\nTAX", None, 0),
+    ("rail", "READING\nRR", "rail", 200),
+    ("prop", "ORIENTAL\nAVE", "lblue", 100),
+    ("chance", "CHANCE", None, 0),
+    ("prop", "VERMONT\nAVE", "lblue", 100),
+    ("prop", "CONNECTICUT\nAVE", "lblue", 120),
+    ("corner", "JAIL", None, 0),
+    ("prop", "ST. CHARLES\nPLACE", "pink", 140),
+    ("util", "ELECTRIC\nCO.", "util", 150),
+    ("prop", "STATES\nAVE", "pink", 140),
+    ("prop", "VIRGINIA\nAVE", "pink", 160),
+    ("rail", "PENNSYLVANIA\nRR", "rail", 200),
+    ("prop", "ST. JAMES\nPLACE", "orange", 180),
+    ("chest", "COMMUNITY\nCHEST", None, 0),
+    ("prop", "TENNESSEE\nAVE", "orange", 180),
+    ("prop", "NEW YORK\nAVE", "orange", 200),
+    ("corner", "FREE\nPARKING", None, 0),
+    ("prop", "KENTUCKY\nAVE", "red", 220),
+    ("chance", "CHANCE", None, 0),
+    ("prop", "INDIANA\nAVE", "red", 220),
+    ("prop", "ILLINOIS\nAVE", "red", 240),
+    ("rail", "B&O\nRR", "rail", 200),
+    ("prop", "ATLANTIC\nAVE", "yellow", 260),
+    ("prop", "VENTNOR\nAVE", "yellow", 260),
+    ("util", "WATER\nWORKS", "util", 150),
+    ("prop", "MARVIN\nGARDENS", "yellow", 280),
+    ("corner", "GO TO\nJAIL", None, 0),
+    ("prop", "PACIFIC\nAVE", "green", 300),
+    ("prop", "N. CAROLINA\nAVE", "green", 300),
+    ("chest", "COMMUNITY\nCHEST", None, 0),
+    ("prop", "PENNSYLVANIA\nAVE", "green", 320),
+    ("rail", "SHORT\nLINE", "rail", 200),
+    ("chance", "CHANCE", None, 0),
+    ("prop", "PARK\nPLACE", "dblue", 350),
+    ("tax", "LUXURY\nTAX", None, 0),
+    ("prop", "BOARDWALK", "dblue", 400),
+]
+# buy schedule: (tile index, time in the 12-second scene)
+BLUE_BUYS = [
+    (1, 3.10), (3, 3.42), (8, 3.74), (9, 4.06), (11, 4.38),
+    (14, 4.70), (16, 5.02), (18, 5.34), (19, 5.66), (23, 5.98),
+    (24, 6.30), (26, 6.62), (29, 6.94), (31, 7.26), (34, 7.58),
+    (5, 7.90), (37, 8.22), (39, 8.54), (28, 8.86),
+]
+RIVAL_BUYS = [(6, 1.30), (13, 1.90), (21, 2.50), (32, 6.10)]
+
+
+def _make_house_icon(stroke_color):
+    body = Rectangle(width=0.14, height=0.10, fill_color=WHITE, fill_opacity=1,
+                     stroke_color=stroke_color, stroke_width=1.6).move_to([0, -0.04, 0])
+    roof = Polygon([-0.10, 0.015, 0], [0.0, 0.105, 0], [0.10, 0.015, 0],
+                   fill_color=WHITE, fill_opacity=1,
+                   stroke_color=stroke_color, stroke_width=1.6)
+    door = Rectangle(width=0.045, height=0.065, fill_color=stroke_color,
+                     fill_opacity=1, stroke_width=0).move_to([0, -0.05, 0])
+    return VGroup(body, roof, door)
+
+
+def make_game_scene(seconds, tracker, cfg):
+    g = VGroup()
+    # full cream table backdrop (covers the room background for this scene)
+    table = Rectangle(width=16.2, height=9.3, fill_color="#F2E7D2",
+                      fill_opacity=1, stroke_width=0)
+    g.add(table)
+    S = 7.15
+    c = S / 11.0
+    BC = (-3.32, 0.0)
+    tile_xy = []
+    for idx in range(40):
+        if idx <= 10:
+            col, row = 10 - idx, 0
+        elif idx <= 20:
+            col, row = 0, idx - 10
+        elif idx <= 30:
+            col, row = idx - 20, 10
+        else:
+            col, row = 10, 10 - (idx - 30)
+        tile_xy.append(np.array([BC[0] - S / 2 + (col + 0.5) * c,
+                                 BC[1] - S / 2 + (row + 0.5) * c, 0.0]))
+
+    def inward(idx):
+        if idx in (0, 10, 20, 30):
+            return np.array([0.0, 0.0, 0.0])
+        if idx <= 9:
+            return np.array([0.0, 1.0, 0.0])
+        if idx <= 19:
+            return np.array([1.0, 0.0, 0.0])
+        if idx <= 29:
+            return np.array([0.0, -1.0, 0.0])
+        return np.array([-1.0, 0.0, 0.0])
+
+    # --- board ---
+    board_center = np.array([BC[0], BC[1], 0.0])
+    shadow = RoundedRectangle(corner_radius=0.08, width=S + 0.24, height=S + 0.24,
+                              fill_color=DARK, fill_opacity=0.25,
+                              stroke_width=0).move_to(board_center + np.array([0.09, -0.11, 0]))
+    outer = RoundedRectangle(corner_radius=0.08, width=S + 0.16, height=S + 0.16,
+                             fill_color="#D9C7A7", fill_opacity=1,
+                             stroke_color=DARK, stroke_width=3).move_to(board_center)
+    field = Rectangle(width=9 * c, height=9 * c, fill_color="#F6EFDF",
+                      fill_opacity=1, stroke_color=DARK, stroke_width=1.5).move_to(board_center)
+    board_g = VGroup(shadow, outer, field)
+    g.add(board_g)
+
+    overlays = {}   # idx -> {"you": rect/house, "rival": ...}
+    events = []
+    tile_centers = tile_xy
+
+    for idx, (kind, label, group, price) in enumerate(BOARD_TILES):
+        ctr = tile_xy[idx]
+        inw = inward(idx)
+        if kind == "corner":
+            fill = "#FBF2E4" if idx != 0 else "#FBE3DD"
+        elif kind == "chance":
+            fill = "#FBE7CB"
+        elif kind == "chest":
+            fill = "#D9ECF7"
+        elif kind == "tax":
+            fill = "#F6DAD5"
+        else:
+            fill = "#FCF8EE"
+        tile_g = VGroup()
+        base = Rectangle(width=c, height=c, fill_color=fill, fill_opacity=1,
+                         stroke_color=DARK, stroke_width=1.2).move_to(ctr)
+        tile_g.add(base)
+        # colour band on the inner edge (toward board centre)
+        if group is not None:
+            th = 0.13 if kind == "prop" else 0.10
+            if abs(inw[0]) > 0.5:
+                band = Rectangle(width=th, height=c - 0.02,
+                                 fill_color=GROUP_HEX[group], fill_opacity=1,
+                                 stroke_color=DARK, stroke_width=0.8)
+            else:
+                band = Rectangle(width=c - 0.02, height=th,
+                                 fill_color=GROUP_HEX[group], fill_opacity=1,
+                                 stroke_color=DARK, stroke_width=0.8)
+            band.move_to(ctr + inw * (c / 2 - th / 2 - 0.01))
+            tile_g.add(band)
+        # ownership tint (hidden until bought)
+        ov_rect = Rectangle(width=c - 0.025, height=c - 0.025,
+                            fill_color=PLAYER_BLUE, fill_opacity=0,
+                            stroke_color=PLAYER_BLUE, stroke_width=2.2,
+                            stroke_opacity=0).move_to(ctr)
+        tile_g.add(ov_rect)
+        overlays[idx] = {"you": ov_rect, "rival": None, "pos": ctr}
+        # label
+        fs = 21 if kind == "corner" else (14 if label.count("\n") == 0 else 11)
+        txt = Text(label, font_size=fs, color=DARK, weight=BOLD, line_spacing=0.82)
+        maxw = c - 0.10
+        maxh = 0.34 if kind == "corner" else (0.30 if label.count("\n") == 0 else 0.43)
+        if txt.width > maxw:
+            txt.scale_to_fit_width(maxw)
+        if txt.height > maxh:
+            txt.scale_to_fit_height(maxh)
+        if kind in ("corner", "chance", "chest", "tax"):
+            txt.move_to(ctr + inw * (-0.02))
+            if kind == "corner":
+                txt.set_color(CORAL if idx == 0 else DARK)
+        else:
+            txt.move_to(ctr + np.array([-inw[0] * 0.05, -inw[1] * 0.05 + 0.065, 0]))
+        tile_g.add(txt)
+        if price > 0:
+            ptxt = Text(f"${price}", font_size=10, color=DARK)
+            if ptxt.width > 0.42:
+                ptxt.scale_to_fit_width(0.42)
+            ptxt.move_to(ctr + np.array([-inw[0] * 0.055, -inw[1] * 0.055 - 0.135, 0]))
+            tile_g.add(ptxt)
+        g.add(tile_g)
+        # ownership marker: house icon on the band
+        houses = {}
+        for owner, col in (("you", PLAYER_BLUE), ("rival", RIVAL_CORAL)):
+            h = _make_house_icon(col)
+            h.move_to(ctr + inw * (c / 2 - 0.075))
+            h.set_opacity(0)
+            houses[owner] = h
+        tile_root = VGroup()
+
+    # --- centre artwork ---
+    logo = Text("MONOPOLY", font_size=54, color="#C0392B", weight=BOLD).move_to(
+        board_center + np.array([0, 0.95, 0]))
+    sub = Text("PROPERTY TRADING GAME", font_size=16, color=DARK, weight=BOLD).move_to(
+        board_center + np.array([0, 0.42, 0]))
+    chance_card = VGroup(
+        RoundedRectangle(corner_radius=0.07, width=1.55, height=0.95,
+                         fill_color="#F7B267", fill_opacity=1,
+                         stroke_color=DARK, stroke_width=2),
+        Text("CHANCE", font_size=17, color=DARK, weight=BOLD).move_to([0, 0.27, 0]),
+        Text("?", font_size=40, color=DARK, weight=BOLD).move_to([0, -0.12, 0]),
+    ).rotate(-6 * DEGREES).move_to(board_center + np.array([-1.15, -0.75, 0]))
+    chest_title = Text("COMMUNITY CHEST", font_size=12, color=DARK, weight=BOLD)
+    chest_title.scale_to_fit_width(1.42)
+    chest_title.move_to([0, 0.27, 0])
+    chest_card = VGroup(
+        RoundedRectangle(corner_radius=0.07, width=1.65, height=0.95,
+                         fill_color="#9FD3E8", fill_opacity=1,
+                         stroke_color=DARK, stroke_width=2),
+        chest_title,
+        Text("$", font_size=38, color=DARK, weight=BOLD).move_to([0, -0.12, 0]),
+    ).rotate(5 * DEGREES).move_to(board_center + np.array([1.15, -0.75, 0]))
+    deco_die = make_die(5, 0.62).rotate(12 * DEGREES).move_to(
+        board_center + np.array([0, -1.75, 0]))
+    g.add(logo, sub, chance_card, chest_card, deco_die)
+
+    # --- houses + overlays + floating prices on top of the board ---
+    house_mobs = {}
+    for idx in range(40):
+        ctr = tile_xy[idx]
+        inw = inward(idx)
+        if inward(idx)[0] == 0 and inward(idx)[1] == 0:
+            continue
+        for owner, col in (("you", PLAYER_BLUE), ("rival", RIVAL_CORAL)):
+            h = _make_house_icon(col)
+            h.move_to(ctr + inw * (c / 2 - 0.075))
+            h.set_opacity(0)
+            house_mobs[(idx, owner)] = h
+            g.add(h)
+    # rival overlays on top too
+    for idx, _t0 in RIVAL_BUYS:
+        ctr = tile_xy[idx]
+        rv = Rectangle(width=c - 0.025, height=c - 0.025,
+                       fill_color=RIVAL_CORAL, fill_opacity=0,
+                       stroke_color=RIVAL_CORAL, stroke_width=2.2,
+                       stroke_opacity=0).move_to(ctr)
+        overlays[idx]["rival"] = rv
+        g.add(rv)
+
+    event_list = []
+    for idx, t0 in BLUE_BUYS:
+        price = BOARD_TILES[idx][3]
+        lbl = Text(f"+${price}", font_size=17, color=PLAYER_BLUE_DARK, weight=BOLD)
+        base_pos = tile_xy[idx] + np.array([0, 0.20, 0])
+        lbl.move_to(base_pos)
+        lbl.set_opacity(0)
+        g.add(lbl)
+        event_list.append({"idx": idx, "owner": "you", "t0": t0, "price": price,
+                           "lbl": lbl, "lbl_base": base_pos, "rect": overlays[idx]["you"],
+                           "house": house_mobs[(idx, "you")]})
+    for idx, t0 in RIVAL_BUYS:
+        price = BOARD_TILES[idx][3]
+        lbl = Text(f"+${price}", font_size=17, color="#B23A1E", weight=BOLD)
+        base_pos = tile_xy[idx] + np.array([0, 0.20, 0])
+        lbl.move_to(base_pos)
+        lbl.set_opacity(0)
+        g.add(lbl)
+        event_list.append({"idx": idx, "owner": "rival", "t0": t0, "price": price,
+                           "lbl": lbl, "lbl_base": base_pos, "rect": overlays[idx]["rival"],
+                           "house": house_mobs[(idx, "rival")]})
+    event_list.sort(key=lambda e: e["t0"])
+
+    # --- tokens on the board ---
+    def path_pos(f):
+        f = max(0.0, f)
+        i = int(math.floor(f)) % 40
+        fr = f - math.floor(f)
+        p0 = tile_xy[i]
+        p1 = tile_xy[(i + 1) % 40]
+        return p0 + (p1 - p0) * fr
+
+    tok_blue = VGroup(
+        Circle(radius=0.16, fill_color=PLAYER_BLUE, fill_opacity=1,
+               stroke_color=WHITE, stroke_width=3),
+        Circle(radius=0.06, fill_color=WHITE, fill_opacity=0.9, stroke_width=0),
+    )
+    tok_rival = VGroup(
+        Circle(radius=0.13, fill_color=RIVAL_CORAL, fill_opacity=1,
+               stroke_color=WHITE, stroke_width=2.5),
+        Circle(radius=0.05, fill_color=WHITE, fill_opacity=0.9, stroke_width=0),
+    )
+    tok_blue.move_to(path_pos(0.0))
+    tok_rival.move_to(path_pos(0.0))
+    g.add(tok_blue, tok_rival)
+
+    # --- right side panel ---
+    px = 3.85
+    panel_g = VGroup()
+    # phase headers
+    PHASES = [
+        ("GAME ON!", 0.0, 2.25),
+        ("A FEW MINUTES LATER...", 2.25, 4.20),
+        ("BUYING PROPERTIES", 4.20, 6.55),
+        ("COLLECTING CAPITAL", 6.55, 8.95),
+        ("CONFIDENCE TO VICTORY", 8.95, 12.0),
+    ]
+    phase_texts = []
+    for i, (lbl, a, b) in enumerate(PHASES):
+        tx = Text(lbl, font_size=27, color=PLAYER_BLUE_DARK if i >= 3 else DARK,
+                  weight=BOLD)
+        if tx.width > 5.5:
+            tx.scale_to_fit_width(5.5)
+        tx.move_to([px, 3.50, 0])
+        tx.set_opacity(0)
+        phase_texts.append(tx)
+        panel_g.add(tx)
+
+    # YOU card
+    you_card = RoundedRectangle(corner_radius=0.10, width=5.85, height=1.72,
+                                fill_color="#FFF9EF", fill_opacity=1,
+                                stroke_color=PLAYER_BLUE, stroke_width=3.5).move_to([px, 2.12, 0])
+    you_head = RoundedRectangle(corner_radius=0.08, width=5.65, height=0.42,
+                                fill_color=PLAYER_BLUE, fill_opacity=1,
+                                stroke_color=DARK, stroke_width=1.5).move_to([px, 2.79, 0])
+    you_head_txt = Text("YOU  ·  BLUE", font_size=22, color=WHITE, weight=BOLD).move_to([px, 2.79, 0])
+    you_cash_lbl = Text("CASH", font_size=14, color=DARK, weight=BOLD).move_to([2.0, 2.37, 0])
+    you_cash_pos = np.array([2.0, 1.94, 0])
+    you_cash = Text("$1,500", font_size=36, color=PLAYER_BLUE_DARK, weight=BOLD).move_to(you_cash_pos)
+    you_cash._s = "$1,500"
+    you_prop_lbl = Text("PROPERTIES", font_size=14, color=DARK, weight=BOLD).move_to([4.7, 2.37, 0])
+    you_prop_pos = np.array([4.7, 1.94, 0])
+    you_prop = Text("0", font_size=36, color=PLAYER_BLUE_DARK, weight=BOLD).move_to(you_prop_pos)
+    you_prop._s = "0"
+    you_track = RoundedRectangle(corner_radius=0.08, width=5.35, height=0.24,
+                                 fill_color="#E8DFD0", fill_opacity=0.9,
+                                 stroke_color=DARK, stroke_width=1,
+                                 stroke_opacity=0.4).move_to([px, 1.42, 0])
+    you_bar = Rectangle(width=0.02, height=0.15, fill_color=PLAYER_BLUE,
+                        fill_opacity=1, stroke_width=0).move_to([1.24, 1.42, 0])
+    panel_g.add(you_card, you_head, you_head_txt, you_cash_lbl, you_cash,
+                you_prop_lbl, you_prop, you_track, you_bar)
+
+    # latest deed strip
+    deed_card = RoundedRectangle(corner_radius=0.08, width=5.85, height=0.55,
+                                 fill_color="#FFF9EF", fill_opacity=1,
+                                 stroke_color=DARK, stroke_width=1.2,
+                                 stroke_opacity=0.35).move_to([px, 0.93, 0])
+    deed_chip = Square(side_length=0.34, fill_color=CORAL, fill_opacity=1,
+                       stroke_color=DARK, stroke_width=1.5).move_to([1.32, 0.93, 0])
+    deed_txt_pos = np.array([3.78, 0.93, 0])
+    deed_txt = Text("DEALS START SOON", font_size=18, color=DARK,
+                    weight=BOLD).move_to(deed_txt_pos)
+    deed_txt._s = "DEALS START SOON"
+    deed_head = Text("LATEST DEED", font_size=12, color=DARK, weight=BOLD)
+    deed_head.move_to([1.32, 0.93, 0])
+    panel_g.add(deed_card, deed_chip, deed_txt)
+
+    # RIVAL card
+    rival_card = RoundedRectangle(corner_radius=0.10, width=5.85, height=1.45,
+                                  fill_color="#FFF9EF", fill_opacity=1,
+                                  stroke_color=RIVAL_CORAL, stroke_width=3.0).move_to([px, -0.15, 0])
+    rival_head = RoundedRectangle(corner_radius=0.08, width=5.65, height=0.38,
+                                  fill_color=RIVAL_CORAL, fill_opacity=1,
+                                  stroke_color=DARK, stroke_width=1.5).move_to([px, 0.43, 0])
+    rival_head_txt = Text("RIVAL  ·  RED", font_size=20, color=WHITE, weight=BOLD).move_to([px, 0.43, 0])
+    rival_cash_lbl = Text("CASH", font_size=13, color=DARK, weight=BOLD).move_to([2.0, 0.13, 0])
+    rival_cash_pos = np.array([2.0, -0.19, 0])
+    rival_cash = Text("$1,500", font_size=30, color="#B23A1E", weight=BOLD).move_to(rival_cash_pos)
+    rival_cash._s = "$1,500"
+    rival_prop_lbl = Text("PROPERTIES", font_size=13, color=DARK, weight=BOLD).move_to([4.7, 0.13, 0])
+    rival_prop_pos = np.array([4.7, -0.19, 0])
+    rival_prop = Text("0", font_size=30, color="#B23A1E", weight=BOLD).move_to(rival_prop_pos)
+    rival_prop._s = "0"
+    rival_track = RoundedRectangle(corner_radius=0.08, width=5.35, height=0.22,
+                                   fill_color="#E8DFD0", fill_opacity=0.9,
+                                   stroke_color=DARK, stroke_width=1,
+                                   stroke_opacity=0.4).move_to([px, -0.52, 0])
+    rival_bar = Rectangle(width=0.02, height=0.14, fill_color=RIVAL_CORAL,
+                          fill_opacity=1, stroke_width=0).move_to([1.24, -0.52, 0])
+    panel_g.add(rival_card, rival_head, rival_head_txt, rival_cash_lbl, rival_cash,
+                rival_prop_lbl, rival_prop, rival_track, rival_bar)
+
+    # confidence gauge
+    conf_lbl = Text("CONFIDENCE TO WIN", font_size=21, color=DARK,
+                    weight=BOLD).move_to([3.05, -1.42, 0])
+    conf_track = RoundedRectangle(corner_radius=0.10, width=4.2, height=0.34,
+                                  fill_color="#E8DFD0", fill_opacity=0.9,
+                                  stroke_color=DARK, stroke_width=1.6).move_to([3.05, -2.05, 0])
+    conf_bar = Rectangle(width=0.02, height=0.22, fill_color=PLAYER_BLUE,
+                         fill_opacity=1, stroke_width=0).move_to([1.02, -2.05, 0])
+    conf_arrow = Triangle(fill_color=PLAYER_BLUE_DARK, fill_opacity=1,
+                          stroke_width=0).rotate(-90 * DEGREES)
+    conf_arrow.scale_to_fit_height(0.30)
+    conf_arrow.move_to([1.15, -2.05, 0])
+    panel_g.add(conf_lbl, conf_track, conf_bar, conf_arrow)
+
+    # victory trophy
+    trophy = make_trophy()
+    trophy.scale_to_fit_width(0.98)
+    trophy.move_to([6.02, -2.00, 0])
+    trophy._base_w = trophy.width
+    trophy._c = trophy.get_center().copy()
+    vic_lbl = Text("VICTORY", font_size=20, color=PLAYER_BLUE_DARK,
+                   weight=BOLD).move_to([6.02, -1.30, 0])
+    v_sparks = VGroup()
+    for (dx, dy, r) in ((-0.62, 0.28, 0.10), (0.62, 0.22, 0.09),
+                        (0.42, -0.52, 0.08), (-0.48, -0.48, 0.08),
+                        (0.0, 0.50, 0.11)):
+        v_sparks.add(_star4(r, color="#FFD94D").move_to([6.02 + dx, -2.00 + dy, 0]))
+    panel_g.add(trophy, vic_lbl, v_sparks)
+    trophy.set_opacity(0)
+    vic_lbl.set_opacity(0)
+    v_sparks.set_opacity(0)
+
+    # start banner
+    banner_plate = RoundedRectangle(corner_radius=0.16, width=4.6, height=1.35,
+                                    fill_color=PLAYER_BLUE, fill_opacity=1,
+                                    stroke_color=DARK, stroke_width=4).move_to(
+        board_center + np.array([0, 0.15, 0]))
+    banner_txt = Text("GAME ON!", font_size=54, color=WHITE,
+                      weight=BOLD).move_to(board_center + np.array([0, 0.15, 0]))
+    banner = VGroup(banner_plate, banner_txt)
+    banner._base_w = banner.width
+    banner._c = banner.get_center().copy()
+    banner.set_opacity(0)
+    panel_g.add(banner)
+
+    g.add(panel_g)
+
+    # precompute prices lookup
+    def price_of(idx):
+        return BOARD_TILES[idx][3]
+
+    events_ordered = sorted(
+        [(t0, idx, "you") for idx, t0 in BLUE_BUYS] +
+        [(t0, idx, "rival") for idx, t0 in RIVAL_BUYS])
+    final_blue_cash = 1500 + sum(price_of(i) for i, _ in BLUE_BUYS) + 95 * len(BLUE_BUYS)
+
+    def _w(t, a, b):
+        if t <= a:
+            return 0.0
+        if t >= b:
+            return 1.0
+        return ease((t - a) / (b - a))
+
+    def _win(t, a, b):
+        # 0 -> 1 -> 0 window with smooth edges
+        if t <= a or t >= b:
+            return 0.0
+        half = min(0.28, (b - a) / 2.0)
+        if t < a + half:
+            return ease((t - a) / half)
+        if t > b - half:
+            return 1.0 - ease((t - (b - half)) / half)
+        return 1.0
+
+    def _over(t, a, b):
+        u = _w(t, a, b)
+        return 1.0 + 2.70158 * (u - 1) ** 3 + 1.70158 * (u - 1) ** 2
+
+    def _set_text(mob, s, pos, size, color):
+        if getattr(mob, "_s", None) != s:
+            new = Text(s, font_size=size, color=color, weight=BOLD).move_to(pos)
+            mob.become(new)
+            mob._s = s
+
+    def _bar(bar, left, y, w, maxw):
+        ww = max(0.02, maxw * w)
+        bar.stretch_to_fit_width(ww)
+        bar.move_to([left + ww / 2.0, y, 0])
+
+    house_w = {k: v.width for k, v in house_mobs.items()}
+
+    def game_upd(m):
+        t = float(tracker.get_value())
+        # phase headers
+        for i, (_, a, b) in enumerate(PHASES):
+            vis = _win(t, a, b) if i > 0 else (1.0 - _w(t, b - 0.30, b))
+            phase_texts[i].set_opacity(vis)
+        # banner pop in/out
+        if t < 0.05 or t > 2.0:
+            banner.set_opacity(0)
+        else:
+            pin = _w(t, 0.10, 0.55)
+            pout = 1.0 - _w(t, 1.45, 1.95)
+            bp = max(0.001, _over(t, 0.10, 0.60) * 1.0)
+            banner.scale_to_fit_width(max(0.05, banner._base_w * bp))
+            banner.move_to(banner._c)
+            banner.set_opacity(pin * pout)
+        # tokens move around the board
+        fb = max(0.0, t - 0.80) * 1.72
+        fr = max(0.0, t - 0.80) * 0.62 + 0.30
+        pb = path_pos(fb) + np.array([-0.06, 0.07, 0.0])
+        pr = path_pos(fr) + np.array([0.09, -0.04, 0.0])
+        hop_b = 0.055 * abs(math.sin(math.pi * (fb - math.floor(fb)))) if t > 0.8 else 0.0
+        hop_r = 0.035 * abs(math.sin(math.pi * (fr - math.floor(fr)))) if t > 0.8 else 0.0
+        tok_blue.move_to(pb + np.array([0, hop_b, 0]))
+        tok_rival.move_to(pr + np.array([0, hop_r, 0]))
+        # ownership events + floating prices
+        bcount = 0
+        rcount = 0
+        bcash = 1500
+        rcash = 1500
+        latest = None
+        for ev in event_list:
+            idx = ev["idx"]
+            t0 = ev["t0"]
+            own = ev["owner"]
+            rect = ev["rect"]
+            house = ev["house"]
+            col = PLAYER_BLUE if own == "you" else RIVAL_CORAL
+            if t <= t0:
+                rect.set_fill(opacity=0)
+                rect.set_stroke(opacity=0)
+                house.set_opacity(0)
+            else:
+                u = min(1.0, (t - t0) / 0.35)
+                e = ease(u)
+                rect.set_fill(opacity=0.40 * e)
+                rect.set_stroke(opacity=e)
+                house.set_opacity(e)
+                # tiny pop on the house
+                hw = house_w[(idx, own)]
+                hs = 0.65 + 0.35 * min(1.15, _over(t, t0, t0 + 0.35))
+                house.scale_to_fit_width(max(0.02, hw * hs))
+                house.move_to(tile_xy[idx] + inward(idx) * (c / 2 - 0.075))
+            # floating "+$price"
+            if t0 <= t < t0 + 1.05:
+                ul = (t - t0) / 1.05
+                ev["lbl"].set_opacity(min(1.0, ul * 10.0) * (1.0 - ul) ** 1.2)
+                ev["lbl"].move_to(ev["lbl_base"] + UP * (0.38 * ul))
+            else:
+                ev["lbl"].set_opacity(0)
+            if t > t0:
+                if own == "you":
+                    bcount += 1
+                    bcash += ev["price"]
+                else:
+                    rcount += 1
+                    rcash += ev["price"]
+                latest = ev
+        # updates only on buy events
+        bcash += 95 * bcount
+        rcash = max(380, rcash - 95 * bcount)
+        _set_text(you_cash, f"${bcash:,}", you_cash_pos, 36, PLAYER_BLUE_DARK)
+        _set_text(you_prop, str(bcount), you_prop_pos, 36, PLAYER_BLUE_DARK)
+        _set_text(rival_cash, f"${rcash:,}", rival_cash_pos, 30, "#B23A1E")
+        _set_text(rival_prop, str(rcount), rival_prop_pos, 30, "#B23A1E")
+        _bar(you_bar, 1.24, 1.42, bcount / len(BLUE_BUYS), 5.25)
+        _bar(rival_bar, 1.24, -0.52, rcount / len(BLUE_BUYS), 5.25)
+        # deed strip
+        if latest is None:
+            ds = "DEALS START SOON"
+            chip_col = CORAL
+        else:
+            idx = latest["idx"]
+            kind, label, group, price = BOARD_TILES[idx]
+            nm = label.replace("\n", " ")
+            who = "YOU" if latest["owner"] == "you" else "RIVAL"
+            ds = f"{nm}  ·  ${price}  ·  {who}"
+            chip_col = GROUP_HEX.get(group) or "#BFB6A6"
+        if getattr(deed_txt, "_s", None) != ds:
+            new = Text(ds, font_size=18, color=DARK, weight=BOLD)
+            if new.width > 4.55:
+                new.scale_to_fit_width(4.55)
+            new.move_to(deed_txt_pos)
+            deed_txt.become(new)
+            deed_txt._s = ds
+            deed_chip.set_fill(color=chip_col)
+        # confidence gauge grows with your capital
+        conf = max(0.0, min(1.0, 0.24 + 0.76 * (bcash - 1500) / max(1.0, final_blue_cash - 1500)))
+        _bar(conf_bar, 1.02, -2.05, conf, 4.06)
+        arrow_x = 1.02 + 4.06 * conf + 0.05
+        conf_arrow.move_to([min(5.30, arrow_x), -2.05, 0])
+        # trophy pops at the end
+        if t < 9.25:
+            trophy.set_opacity(0)
+            vic_lbl.set_opacity(0)
+            v_sparks.set_opacity(0)
+        else:
+            tp = max(0.001, _over(t, 9.25, 9.85))
+            trophy.scale_to_fit_width(max(0.05, trophy._base_w * tp))
+            trophy.move_to(trophy._c)
+            trophy.set_opacity(min(1.0, _w(t, 9.25, 9.55)))
+            vic_lbl.set_opacity(_w(t, 9.45, 9.85))
+            for j, s in enumerate(v_sparks):
+                tw = 0.5 + 0.5 * math.sin(t * 4.0 + j * 1.7)
+                s.set_opacity(_w(t, 9.45, 9.85) * (0.25 + 0.75 * max(0.0, tw) ** 2))
+
+    g.add_updater(game_upd)
+    return g
+
+
 def build_beat(seconds, tracker, cfg):
     style = cfg["style"]
     font = style.get("font", "DejaVu Sans")
@@ -1782,6 +2373,8 @@ def build_beat(seconds, tracker, cfg):
         return make_coinflip_scene(seconds, tracker, cfg)
     if _nums and min(_nums) >= 22 and max(_nums) <= 37:
         return make_blackboard_scene(seconds, tracker, cfg)
+    if _nums and min(_nums) >= 38 and max(_nums) <= 49:
+        return make_game_scene(seconds, tracker, cfg)
     chars = _chars_from(seconds)
     st0 = seconds[0].get("state", {})
 
