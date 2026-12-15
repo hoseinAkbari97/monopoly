@@ -7,20 +7,23 @@ Animated sequence for the Persian narration about a Monopoly game, using The Qui
 
 ```
 .
-├── output/               # Rendered video and reports
-│   ├── final_video.mp4   # 116.28s animation video (1920x1080, 30fps)
-│   └── render_report.txt # Render properties report
+├── output/
+│   └── final_video.mp4   # 116.28s animation video (1920x1080, 30fps, with audio)
 │
-├── scenes/               # Scene configuration folders
-│   ├── SC001/ - SC033/ # 33 scene folders with scene.json configs
+├── scenes/
 │   └── seconds/          # 117 second-by-second JSON descriptions
 │       ├── second_000.json  through second_116.json
 │       # Each file contains: beat_id, timestamps, narration, visual_description,
        # character pose/expression, environment, camera, animation settings
 │
 ├── part-1.wav            # Original Persian narration audio (116.28s, 24000 Hz mono)
-├── scene_manifest.json   # Manifest of all 33 scenes (SC001-SC033)
-├── .gitignore            # Excludes /output, __pycache__, *.env, scenes/*/audio.wav, images
+├── animator.py           # Manim renderer: JSON seconds -> video + narration
+├── project.py            # Project CLI: describe, render, preview, report, all
+├── describe_seconds.py   # (Re)writes the 117 per-second JSON descriptions
+├── config/
+│   └── default.json      # Quality presets and style settings
+├── media_render/         # Manim work folder (intermediate, safe to delete)
+├── .gitignore            # Excludes /output, media_render, __pycache__, *.env, images
 └── README.md             # This file
 ```
 
@@ -90,12 +93,12 @@ The animation is divided into 30 sequential beats covering:
 
 ## Rendered Video
 - **File**: `output/final_video.mp4`
-- **Duration**: 116.28 seconds (exact match to `part-1.wav`)
+- **Duration**: 116.26 seconds (matches `part-1.wav`, 116.28s)
 - **Resolution**: 1920 × 1080 pixels
-- **Frame rate**: 30 fps
-- **Video codec**: libx264 (crf 18)
+- **Frame rate**: 30 fps (3488 frames)
+- **Video codec**: H.264
 - **Audio codec**: AAC (192 kbps)
-- **Audio sync**: Perfect sync verified with ffprobe
+- **Audio sync**: Frame counts follow the audio length, so the picture does not drift
 
 ## How to Continue/Modify
 
@@ -111,15 +114,39 @@ Each `second_NNN.json` file describes one second of animation. To modify or cont
 - Each has `scene.json` with `scene_id`, `duration`, `audio_start`, `audio_end`, `narration`, `visual_description`, `character`, `environment`, `camera`, `animation`, `audio_fade_in/out`, `subtitles`
 - These can be used with the project's `cmd_plan`, `cmd_render`, `cmd_assemble` CLI commands
 
-### Regenerating the video with Manim:
-1. The `animator.py` file (if needed) creates a Manim scene
-2. Run: `manim render -c config/default.json -ql animator.py MonopolyAnimator`
-3. Output goes to `media/videos/manim/media/1080p30/MonopolyAnimator/rendered_video.mp4`
+### Rendering the video:
+1. `animator.py` reads every `scenes/seconds/second_*.json` in order.
+2. It draws the Quirky Observer and the visual for each beat (F001-F030).
+3. It renders a silent video at 1920x1080, 30fps.
+4. It adds the narration audio with ffmpeg and writes `output/final_video.mp4`.
+
+Commands:
+```bash
+python3 animator.py                                   # full video with part-1.wav
+python3 animator.py --audio other.wav                 # other narration
+python3 animator.py --output output/custom.mp4        # other output path
+python3 animator.py --limit 4                         # quick test, first 4 seconds
+```
+
+To add more seconds, create `second_117.json`, `second_118.json`, ... following the
+same schema, then run `python3 animator.py` again. The video length always follows
+the audio length.
+
+## Project commands
+```bash
+python3 project.py describe          # regenerate all second JSONs
+python3 project.py render            # full render (config quality)
+python3 project.py render --quality high --limit 10
+python3 project.py preview           # 720p, first 12 seconds
+python3 project.py report            # ffprobe info
+python3 project.py all               # describe + render
+```
 
 ## Deliverables
-- `output/final_video.mp4` - Rendered animation (116.28s)
+- `output/final_video.mp4` - Rendered animation (116.26s, with narration)
 - `scenes/seconds/second_000.json` - `scenes/seconds/second_116.json` - Per-second descriptions (117 files)
-- `scenes/SC001/` - `scenes/SC033/` - Scene configs (33 folders)
-- `output/render_report.txt` - Render properties report
+- `animator.py` - Manim renderer
+- `project.py` - Project CLI
+- `describe_seconds.py` - JSON description generator
+- `config/default.json` - Quality presets and style
 - `part-1.wav` - Original audio (116.28s)
-- `scene_manifest.json` - Project manifest

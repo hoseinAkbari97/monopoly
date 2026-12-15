@@ -1,26 +1,349 @@
 {
+  "schema_version": 2,
   "scene_id": "second_100",
-  "audio_timestamp": 100,
-  "beat_id": "F026",
-  "beat_timestamp_start": 96.9,
-  "beat_timestamp_end": 100.776,
-  "second_within_beat": 3.1,
-  "narration_segment": "The difference between the players' wealth becomes visible.",
-  "visual_description": "The difference between the players' wealth becomes visible.",
-  "character": {
-    "pose": "observer_stand",
-    "expression": "neutral"
+  "audio_timestamp": 99.385,
+  "duration": 0.9938,
+  "frame_rate": 30,
+  "beat": {
+    "id": "F026",
+    "index": 26,
+    "title": "The Wealth Gap Begins",
+    "start": 96.403,
+    "end": 100.378,
+    "local_time": 2.982,
+    "progress": 0.875,
+    "seconds_in_beat": 4
   },
-  "environment": {
-    "background": "#F7EEDD",
-    "style": "2d_geometric_upa"
+  "narration": {
+    "text": "The difference between the players' wealth becomes visible.",
+    "language": "en",
+    "source_audio": "part-1.wav",
+    "audio_position": 99.38
+  },
+  "shot": {
+    "type": "chart",
+    "framing": "medium",
+    "angle": "eye_level",
+    "focus": "bars"
+  },
+  "composition": {
+    "layers": [
+      "background",
+      "shadow",
+      "board",
+      "props",
+      "characters",
+      "overlays"
+    ],
+    "horizon": -1.1,
+    "negative_space": "upper",
+    "safe_area": {
+      "x": [
+        -6.4,
+        6.4
+      ],
+      "y": [
+        -3.2,
+        3.2
+      ]
+    }
+  },
+  "background": {
+    "base": "#2F7C86",
+    "wall": "#2F7C86",
+    "floor": "#256A73",
+    "room": {
+      "floor_line_y": -2.95,
+      "corner_x": 4.2,
+      "baseboard": "#1F5E66"
+    },
+    "texture": "teal print texture (faint vertical + horizontal lines)",
+    "lamp": {
+      "type": "articulated hanging lamp",
+      "position": [
+        -4.2,
+        2.8
+      ],
+      "opacity": 0.55
+    },
+    "papers_on_floor": [
+      {
+        "position": [
+          -2.4,
+          -3.35
+        ],
+        "angle_deg": 8
+      },
+      {
+        "position": [
+          2.7,
+          -3.55
+        ],
+        "angle_deg": -14
+      },
+      {
+        "position": [
+          1.6,
+          -2.95
+        ],
+        "angle_deg": 22
+      },
+      {
+        "position": [
+          5.8,
+          -3.45
+        ],
+        "angle_deg": -5
+      }
+    ],
+    "glow": {
+      "position": [
+        0,
+        -0.8
+      ],
+      "color": "#FFF6DA",
+      "opacity": 0.1
+    }
+  },
+  "characters": [
+    {
+      "id": "observer",
+      "role": "protagonist",
+      "pose": "stand",
+      "expression": "neutral",
+      "gaze": "camera",
+      "facing": "right",
+      "position": [
+        -4.6,
+        -0.85
+      ],
+      "scale": 0.72,
+      "idle": {
+        "bob": 0.018,
+        "phase": 0.0
+      },
+      "details": {
+        "head": {
+          "skin": "#F2C9A0",
+          "outline": "#3B2C1E",
+          "ears": true
+        },
+        "hair": {
+          "curl": true,
+          "curl_turns": 2.4,
+          "bald_sides": true
+        },
+        "glasses": {
+          "shape": "round",
+          "rim": "#3B2C1E",
+          "rim_width": 5,
+          "lens": "#FFFFFF",
+          "asymmetric": true,
+          "bridge": true
+        },
+        "face": {
+          "eyes": true,
+          "eyebrows": true,
+          "nose": "triangle",
+          "cheeks": "#E8907A",
+          "lens_shine": true,
+          "chin_line": true,
+          "mouth": "neutral"
+        },
+        "wardrobe": {
+          "vest_left": "#F05A4A",
+          "vest_right": "#EFC13B",
+          "vest_pattern": "cream dots + stitch lines + pocket flaps",
+          "socks": "#EFC13B",
+          "shoe_shine": true,
+          "seam": true,
+          "buttons": 3,
+          "collar": "#FFF6E8",
+          "tie": "#4FA9A6",
+          "shorts": "#4FA9A6",
+          "sleeves": "vest"
+        },
+        "limbs": {
+          "color": "#3B2C1E",
+          "width": 12,
+          "pivots": true,
+          "joints": [
+            "#E04B3B",
+            "#EFC13B"
+          ],
+          "shoes": "#2A2018"
+        },
+        "hands": {
+          "skin": "#F2C9A0",
+          "fingers": true
+        }
+      }
+    },
+    {
+      "id": "rival",
+      "role": "rival",
+      "pose": "stand",
+      "expression": "neutral",
+      "gaze": "camera",
+      "facing": "left",
+      "position": [
+        4.6,
+        -0.85
+      ],
+      "scale": 0.72,
+      "idle": {
+        "bob": 0.018,
+        "phase": 1.7
+      },
+      "details": {
+        "head": {
+          "skin": "#E8C49C",
+          "outline": "#3B2C1E",
+          "ears": true
+        },
+        "hair": {
+          "side_part": true,
+          "color": "#3B2C1E"
+        },
+        "glasses": null,
+        "face": {
+          "eyes": true,
+          "eyebrows": true,
+          "nose": "line",
+          "cheeks": "#E8907A",
+          "chin_line": true,
+          "mouth": "neutral"
+        },
+        "wardrobe": {
+          "shirt": "#5C7EA8",
+          "shirt_pattern": "gold/cream dots + diagonal stitch lines",
+          "collar": "#FFF6E8",
+          "mustard_stripe": true,
+          "trousers": "#3B2C1E"
+        },
+        "limbs": {
+          "color": "#3B2C1E",
+          "width": 12,
+          "pivots": true,
+          "joints": [
+            "#5C7EA8",
+            "#EFC13B"
+          ],
+          "shoes": "#2A2018"
+        },
+        "hands": {
+          "skin": "#E8C49C",
+          "fingers": true
+        }
+      }
+    }
+  ],
+  "props": [
+    {
+      "type": "teal_room_wall"
+    },
+    {
+      "type": "teal_floor"
+    },
+    {
+      "type": "room_corner_line"
+    },
+    {
+      "type": "hanging_lamp"
+    },
+    {
+      "type": "paper_sheets_on_floor"
+    },
+    {
+      "type": "paper_texture"
+    },
+    {
+      "type": "glow"
+    },
+    {
+      "type": "bars"
+    }
+  ],
+  "state": {
+    "cam_zoom": 1.02625,
+    "cam_pan_x": 0.0,
+    "coin": null,
+    "hand": null,
+    "crown": null,
+    "tokens": null,
+    "money": null,
+    "bars": {
+      "you": 2.826953125,
+      "rival": 1.487109375
+    },
+    "scale": null,
+    "dice": null,
+    "badge2x": null,
+    "board": {
+      "scale": 0.82
+    },
+    "trophy": null,
+    "qmarks": null,
+    "book": null,
+    "char_motion": {
+      "obs_head": -2.836299361768867,
+      "riv_head": -5,
+      "obs_arm_r": 0.0,
+      "obs_arm_l": 0.0,
+      "riv_arm_r": 0.0,
+      "riv_arm_l": 0.0,
+      "obs_look": [
+        0.05,
+        0.03
+      ],
+      "riv_look": [
+        0,
+        0
+      ],
+      "observer_expr": "neutral",
+      "rival_expr": "neutral"
+    },
+    "extra": {
+      "bar_glow": 0.95703125,
+      "rising_arrows": 0.95703125
+    },
+    "twocoins": null,
+    "go_arrow": null,
+    "part2": null
   },
   "camera": {
-    "movement": "static",
-    "zoom": 1.0
+    "movement": "slow_push",
+    "zoom": 1.0263,
+    "pan_x": 0.0
   },
-  "animation": {
-    "style": "2d_geometric",
-    "fps": 30
+  "lighting": {
+    "key": "top_left",
+    "shadow": 0.1,
+    "ambient": "#FFF8E8",
+    "contrast": "soft"
+  },
+  "overlays": [
+    {
+      "type": "title",
+      "text": "WEALTH GAP",
+      "position": [
+        0,
+        1.6
+      ],
+      "size": 40,
+      "color": "#3B2C1E"
+    }
+  ],
+  "transition": {
+    "in": "none",
+    "in_duration": 0.0,
+    "out": "cut"
+  },
+  "render": {
+    "detail": "high",
+    "outline": 3.2,
+    "joint_pivots": true,
+    "caption_size": 26,
+    "antialias": true
   }
 }
