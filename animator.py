@@ -71,6 +71,10 @@ def group_beats(seconds):
             key = "FACEOFF"
         elif 7 <= n <= 15:
             key = "RULES"
+        elif 16 <= n <= 21:
+            key = "COINFLIP"
+        elif 22 <= n <= 37:
+            key = "BLACKBOARD"
         else:
             key = s["beat"]["id"]
         if groups and groups[-1]["id"] == key:
@@ -535,6 +539,293 @@ def make_rival(expression="neutral", scale=1.0):
     g.add(shadow, leg_l, leg_r, shoe_l, shoe_r, knee_l, knee_r, shorts, shirt, collar,
           g._arm_l_group, g._arm_r_group, sh_l, sh_r, head_group, detail)
     return g
+# ---- third character: the coin flipper (seconds 16-21 only) ----
+# Same drawing quality as observer/rival: outline, skin, ears, brows,
+# eyes with glints, nose, mouth, cheeks, joint circles, shoe shine.
+# He differs only in look: brown skin, green jacket, flat cap, moustache.
+def make_flipper(expression="neutral", scale=1.0):
+    g = VGroup()
+    s = scale
+    skin = "#C98A5B"
+    green = "#3E7D4C"
+    green_dark = "#2F5D3A"
+    shadow = Ellipse(width=1.9 * s, height=0.22 * s, fill_color=DARK,
+                     fill_opacity=0.12, stroke_width=0).move_to([0, -2.78 * s, 0])
+    leg_l = VGroup(
+        Line([-0.22 * s, -0.95 * s, 0], [-0.28 * s, -1.72 * s, 0],
+             color=DARK, stroke_width=13 * s),
+        Line([-0.28 * s, -1.72 * s, 0], [-0.32 * s, -2.5 * s, 0],
+             color=DARK, stroke_width=13 * s),
+    )
+    leg_r = VGroup(
+        Line([0.22 * s, -0.95 * s, 0], [0.28 * s, -1.72 * s, 0],
+             color=DARK, stroke_width=13 * s),
+        Line([0.28 * s, -1.72 * s, 0], [0.32 * s, -2.5 * s, 0],
+             color=DARK, stroke_width=13 * s),
+    )
+    shoe_l = RoundedRectangle(corner_radius=0.06 * s, width=0.52 * s,
+                              height=0.22 * s, fill_color=DARK,
+                              fill_opacity=1, stroke_width=0).move_to([-0.27 * s, -2.55 * s, 0])
+    shoe_r = shoe_l.copy().move_to([0.37 * s, -2.55 * s, 0])
+    shorts = Polygon([-0.45 * s, -0.52 * s, 0], [0.45 * s, -0.52 * s, 0],
+                     [0.40 * s, -0.95 * s, 0], [-0.40 * s, -0.95 * s, 0],
+                     fill_color=DARK, fill_opacity=1, stroke_color=DARK,
+                     stroke_width=2 * s)
+    jacket = Polygon([-0.52 * s, 0.90 * s, 0], [0.52 * s, 0.90 * s, 0],
+                     [0.48 * s, -0.55 * s, 0], [-0.48 * s, -0.55 * s, 0],
+                     fill_color=green, fill_opacity=1, stroke_color=DARK,
+                     stroke_width=2.5 * s)
+    shirt = Polygon([-0.20 * s, 0.90 * s, 0], [0.20 * s, 0.90 * s, 0],
+                    [0.16 * s, -0.40 * s, 0], [-0.16 * s, -0.40 * s, 0],
+                    fill_color="#FFF6E8", fill_opacity=1, stroke_color=DARK,
+                    stroke_width=1.5 * s)
+    collar = Polygon([-0.18 * s, 0.90 * s, 0], [0, 0.74 * s, 0], [0.18 * s, 0.90 * s, 0],
+                     fill_color="#FFF6E8", fill_opacity=1, stroke_color=DARK,
+                     stroke_width=1.5 * s)
+    buttons = VGroup(*[
+        Circle(radius=0.035 * s, fill_color="#FFF6E8", fill_opacity=1,
+               stroke_width=0).move_to([
+                   (-0.30 if i % 2 == 0 else 0.30) * s, (0.55 - i * 0.30) * s, 0])
+        for i in range(3)])
+    neck = Rectangle(width=0.22 * s, height=0.18 * s, fill_color=skin,
+                     fill_opacity=1, stroke_color=DARK, stroke_width=2 * s).move_to([0, 0.98 * s, 0])
+    head = Circle(radius=0.62 * s, fill_color=skin, fill_opacity=1,
+                  stroke_color=DARK, stroke_width=3.2 * s).move_to([0, 1.52 * s, 0])
+    ear_l = Circle(radius=0.14 * s, fill_color=skin, fill_opacity=1,
+                   stroke_color=DARK, stroke_width=2.5 * s).move_to([-0.60 * s, 1.52 * s, 0])
+    ear_r = ear_l.copy().move_to([0.60 * s, 1.52 * s, 0])
+    # flat cap on top of the head
+    cap = Polygon([-0.58 * s, 1.98 * s, 0], [0.42 * s, 2.12 * s, 0],
+                  [0.66 * s, 2.02 * s, 0], [0.30 * s, 1.88 * s, 0],
+                  [-0.48 * s, 1.92 * s, 0],
+                  fill_color=DARK, fill_opacity=1, stroke_color=DARK,
+                  stroke_width=2 * s)
+    brim = Line([0.30 * s, 1.95 * s, 0], [0.78 * s, 1.90 * s, 0],
+                color=DARK, stroke_width=7 * s)
+    cap_btn = Circle(radius=0.07 * s, fill_color=MUSTARD, fill_opacity=1,
+                     stroke_color=DARK, stroke_width=1.5 * s).move_to([-0.05 * s, 2.08 * s, 0])
+    eb_l = Line([-0.34 * s, 1.80 * s, 0], [-0.12 * s, 1.84 * s, 0],
+                color=DARK, stroke_width=5 * s)
+    eb_r = Line([0.12 * s, 1.84 * s, 0], [0.34 * s, 1.80 * s, 0],
+                color=DARK, stroke_width=3 * s)
+    eye_l = Circle(radius=0.075 * s, fill_color=DARK, fill_opacity=1,
+                   stroke_width=0).move_to([-0.24 * s, 1.56 * s, 0])
+    eye_r = eye_l.copy().move_to([0.22 * s, 1.56 * s, 0])
+    glint_l = Circle(radius=0.018 * s, fill_color=WHITE, fill_opacity=1,
+                     stroke_width=0).move_to([-0.22 * s, 1.58 * s, 0])
+    glint_r = glint_l.copy().move_to([0.24 * s, 1.58 * s, 0])
+    nose = Polygon([0, 1.42 * s, 0], [-0.06 * s, 1.33 * s, 0],
+                   [0.04 * s, 1.33 * s, 0],
+                   fill_color=skin, fill_opacity=1, stroke_color=DARK,
+                   stroke_width=2 * s)
+    # moustache under the nose
+    mo_l = Arc(radius=0.13 * s, start_angle=180 * DEGREES, angle=70 * DEGREES,
+               color=DARK, stroke_width=7 * s).move_to([-0.13 * s, 1.27 * s, 0])
+    mo_r = Arc(radius=0.13 * s, start_angle=290 * DEGREES, angle=70 * DEGREES,
+               color=DARK, stroke_width=7 * s).move_to([0.13 * s, 1.27 * s, 0])
+    if expression == "happy":
+        mouth = Arc(radius=0.12 * s, start_angle=PI, angle=-PI, color=DARK,
+                    stroke_width=6 * s).move_to([0, 1.22 * s, 0])
+    elif expression == "surprised":
+        mouth = Circle(radius=0.055 * s, fill_color=DARK, fill_opacity=1,
+                       stroke_width=0).move_to([0, 1.24 * s, 0])
+    else:
+        mouth = Line([-0.11 * s, 1.24 * s, 0], [0.11 * s, 1.24 * s, 0],
+                     color=DARK, stroke_width=6 * s)
+    cheek_l = Ellipse(width=0.20 * s, height=0.11 * s, fill_color=CHEEK,
+                      fill_opacity=0.45, stroke_width=0).move_to([-0.34 * s, 1.36 * s, 0])
+    cheek_r = cheek_l.copy().move_to([0.34 * s, 1.36 * s, 0])
+    # arms: right arm starts pointing up (hold_up pose in make_observer)
+    shoulder_l = (-0.50 * s, 0.78 * s)
+    shoulder_r = (0.50 * s, 0.78 * s)
+    elbow_r = (0.80 * s, 0.30 * s)
+    hand_r_pt = (1.15 * s, 0.75 * s)
+    elbow_l = (-0.66 * s, 0.05 * s)
+    hand_l_pt = (-0.72 * s, -0.55 * s)
+    def _arm(sh, el, hp):
+        return VGroup(
+            Line([sh[0], sh[1], 0], [el[0], el[1], 0], color=green_dark, stroke_width=13 * s),
+            Line([el[0], el[1], 0], [hp[0], hp[1], 0], color=DARK, stroke_width=13 * s),
+        )
+    def _hand(pt):
+        h = VGroup()
+        h.add(Circle(radius=0.10 * s, fill_color=skin, fill_opacity=1,
+                     stroke_color=DARK, stroke_width=2 * s).move_to([pt[0], pt[1], 0]))
+        for k in range(3):
+            f = RoundedRectangle(corner_radius=0.025 * s, width=0.09 * s,
+                                 height=0.16 * s, fill_color=skin,
+                                 fill_opacity=1, stroke_color=DARK,
+                                 stroke_width=1.5 * s)
+            f.move_to([pt[0] + (k - 1) * 0.07 * s, pt[1] - 0.18 * s, 0])
+            h.add(f)
+        return h
+    arm_r_grp = VGroup(_arm(shoulder_r, elbow_r, hand_r_pt), _hand(hand_r_pt))
+    arm_l_grp = VGroup(_arm(shoulder_l, elbow_l, hand_l_pt), _hand(hand_l_pt))
+    sh_l = Circle(radius=0.11 * s, fill_color=green, fill_opacity=1,
+                  stroke_color=DARK, stroke_width=2 * s).move_to([shoulder_l[0], shoulder_l[1], 0])
+    sh_r = Circle(radius=0.11 * s, fill_color=green, fill_opacity=1,
+                  stroke_color=DARK, stroke_width=2 * s).move_to([shoulder_r[0], shoulder_r[1], 0])
+    el_l = Circle(radius=0.07 * s, fill_color=MUSTARD, fill_opacity=1,
+                  stroke_color=DARK, stroke_width=2 * s).move_to([elbow_l[0], elbow_l[1], 0])
+    el_r = Circle(radius=0.07 * s, fill_color=MUSTARD, fill_opacity=1,
+                  stroke_color=DARK, stroke_width=2 * s).move_to([elbow_r[0], elbow_r[1], 0])
+    knee_l = Circle(radius=0.075 * s, fill_color=green, fill_opacity=1,
+                    stroke_color=DARK, stroke_width=2 * s).move_to([-0.28 * s, -1.72 * s, 0])
+    knee_r = Circle(radius=0.075 * s, fill_color=green, fill_opacity=1,
+                    stroke_color=DARK, stroke_width=2 * s).move_to([0.28 * s, -1.72 * s, 0])
+    detail = VGroup()
+    for (ax, ay) in (hand_r_pt, hand_l_pt):
+        detail.add(Circle(radius=0.14 * s, fill_color="#FFF6E8", fill_opacity=1,
+                          stroke_color=DARK, stroke_width=1.5 * s).move_to([ax, ay + 0.22 * s, 0]))
+    for (sx, sy) in ((-0.27 * s, -2.55 * s), (0.37 * s, -2.55 * s)):
+        detail.add(Arc(radius=0.10 * s, start_angle=30 * DEGREES, angle=90 * DEGREES,
+                       color=WHITE, stroke_width=2 * s, stroke_opacity=0.7).move_to([sx - 0.08 * s, sy + 0.03 * s, 0]))
+    for i in range(10):
+        vx = (-0.36 + (i % 4) * 0.24) * s; vy = (0.70 - (i // 4) * 0.34) * s
+        if abs(vx) > 0.24 * s:
+            detail.add(Circle(radius=0.022 * s, fill_color="#DFF0D8", fill_opacity=0.8,
+                              stroke_width=0).move_to([vx, vy, 0]))
+    head_group = VGroup(head, ear_l, ear_r, cap, brim, cap_btn, eb_l, eb_r,
+                        eye_l, eye_r, glint_l, glint_r, nose, mo_l, mo_r, mouth,
+                        cheek_l, cheek_r)
+    g._head_group = head_group
+    g._arm_r_group = arm_r_grp
+    g._arm_l_group = arm_l_grp
+    g._eye_group = VGroup(eye_l, eye_r, glint_l, glint_r)
+    g.add(shadow, leg_l, leg_r, knee_l, knee_r, shoe_l, shoe_r, shorts,
+          jacket, shirt, collar, buttons, neck,
+          arm_l_grp, arm_r_grp, sh_l, sh_r, el_l, el_r, head_group, detail)
+    return g
+
+
+# ---- COINFLIP scene: seconds 16-21, third character alone flips a coin ----
+# t = tracker value 0..6 (one unit per second file).
+#   t 0.0-2.0  hold: coin (heads) rests in the raised right hand
+#   t 2.0-2.4  flick: wrist snaps, coin leaves the thumb
+#   t 2.0-4.8  flight: coin rises, spins (4 flips), falls back down
+#   t 4.8-5.45 catch/show: coin lands flat in the palm, heads up
+#   t 5.45-6.0 turn: wrist turns the coin in the palm, tails up
+# JSON state.coinflip["phase"] per second drives which labels show;
+# the smooth motion itself is computed from t so it never jumps.
+def make_coinflip_scene(seconds, tracker, cfg):
+    g = VGroup()
+    board = make_board(0.82).move_to([0, -1.45, 0])
+    g.add(board)
+    flipper = make_flipper("neutral", scale=0.72)
+    FX, FY = -0.4, -0.85
+    flipper.move_to([FX, FY, 0])
+    g.add(flipper)
+    # flying coin: heads group + tails group on the same spot.
+    # The updater changes the face by turn angle (cos sign).
+    coin_h = make_coin(0.34, "heads")
+    coin_t = make_coin(0.34, "tails")
+    coin = VGroup(coin_h, coin_t).move_to([1.0, 0.4, 0])
+    coin_base_w = coin.width
+    trails = VGroup(
+        Arc(radius=0.45, start_angle=-95 * DEGREES, angle=75 * DEGREES,
+            color=TEAL, stroke_width=3, stroke_opacity=0.55).move_to([0, 1.2, 0]),
+        Arc(radius=0.68, start_angle=-95 * DEGREES, angle=75 * DEGREES,
+            color=TEAL, stroke_width=2, stroke_opacity=0.4).move_to([0, 1.2, 0]),
+    )
+    heads_lbl = Text("HEADS", font_size=30, color=DARK, weight=BOLD)
+    tails_lbl = Text("TAILS", font_size=30, color=DARK, weight=BOLD)
+    g.add(trails, coin, heads_lbl, tails_lbl)
+    # shoulder pivot and hand tip in world coords (scale 0.72)
+    piv = np.array([FX + 0.50 * 0.72, FY + 0.78 * 0.72, 0])
+    hand_tip0 = np.array([FX + 1.15 * 0.72, FY + 0.75 * 0.72, 0])
+    hand_rel = hand_tip0 - piv
+    st = {"arm_r": 0.0, "arm_l": 0.0, "head": 0.0, "ang": 0.0}
+    def _seg(t, a, b, va, vb):
+        if t <= a:
+            return va
+        if t >= b:
+            return vb
+        return va + (vb - va) * ease((t - a) / (b - a))
+    def coinflip_upd(m):
+        t = float(tracker.get_value())
+        bob = 0.018 * math.sin(t * 2 * math.pi)
+        flipper.move_to([FX, FY + bob, 0])
+        # right arm: raise to hold, snap up at flick, follow, palm up to catch
+        arm_r = _seg(t, 0.0, 1.2, 0.0, 18.0)
+        arm_r = _seg(t, 1.8, 2.35, arm_r, -42.0)
+        arm_r = _seg(t, 2.35, 3.2, arm_r, -18.0)
+        arm_r = _seg(t, 4.0, 4.8, arm_r, 20.0)
+        arm_r = _seg(t, 4.8, 5.2, arm_r, 10.0)
+        d = arm_r - st["arm_r"]
+        if abs(d) > 1e-9:
+            flipper._arm_r_group.rotate(d * DEGREES, about_point=piv + UP * bob)
+            st["arm_r"] = arm_r
+        # left arm: gentle counter swing for a natural look
+        arm_l = 6.0 * math.sin(t * 2 * math.pi * 0.5 + 1.0)
+        d = arm_l - st["arm_l"]
+        if abs(d) > 1e-9:
+            piv_l = np.array([FX - 0.50 * 0.72, FY + bob + 0.78 * 0.72, 0])
+            flipper._arm_l_group.rotate(d * DEGREES, about_point=piv_l)
+            st["arm_l"] = arm_l
+        # head follows the coin: level, then up, then down to the palm
+        head_tilt = _seg(t, 1.8, 2.8, 0.0, -10.0)
+        head_tilt = _seg(t, 4.0, 5.0, head_tilt, 4.0)
+        d = head_tilt - st["head"]
+        if abs(d) > 1e-9:
+            hp = np.array([FX, FY + bob + 0.98 * 0.72, 0])
+            flipper._head_group.rotate(d * DEGREES, about_point=hp)
+            st["head"] = head_tilt
+        # hand tip follows the arm rotation (natural hand movement)
+        ang_rad = arm_r * DEGREES
+        cos_a, sin_a = math.cos(ang_rad), math.sin(ang_rad)
+        tip_rel = np.array([hand_rel[0] * cos_a - hand_rel[1] * sin_a,
+                            hand_rel[0] * sin_a + hand_rel[1] * cos_a, 0.0])
+        tip = (piv + UP * bob) + tip_rel
+        # coin path: rest on palm, then fly up and spin, then land on palm
+        rest = tip + np.array([0.0, 0.30, 0.0])
+        cxp, cyp = float(rest[0]), float(rest[1])
+        launch = rest.copy()
+        if t > 2.0 and t < 4.6:
+            u = (t - 2.0) / 2.6
+            peak_y = max(2.10, float(launch[1]) + 1.15)
+            cyp = float(launch[1]) + (peak_y - float(launch[1])) * (math.sin(math.pi * u) ** 1.1)
+            cxp = float(launch[0]) + 0.05 * math.sin(math.pi * u)
+        elif t >= 4.6:
+            cxp, cyp = float(rest[0]), float(rest[1])
+        # spin: still in hand, fast in flight, one slow turn in the palm to show tails
+        if t <= 2.0:
+            ang = 0.0
+        elif t < 4.6:
+            ang = 4.0 * (t - 2.0) / 2.6
+        elif t <= 5.2:
+            ang = 4.0
+        else:
+            ang = 4.0 + 0.5 * min(1.0, (t - 5.2) / 0.8)
+        in_flight = (2.0 < t < 4.6)
+        # face: heads at start, alternate in flight, heads on catch, tails after turn
+        if t <= 5.2:
+            show_heads = math.cos(ang * 2 * math.pi) >= 0
+        else:
+            show_heads = math.cos(ang * 2 * math.pi) >= 0
+        squash = max(0.18, abs(math.cos(ang * 2 * math.pi))) if (in_flight or t > 5.2) else 1.0
+        coin.set_opacity(1.0)
+        coin.move_to([cxp, cyp, 0])
+        coin.scale_to_fit_width(max(0.05, coin_base_w * (1.25 if in_flight else 1.35)))
+        coin.stretch_to_fit_width(max(0.05, coin.width * squash))
+        delta = (ang - st["ang"]) * 360.0
+        if abs(delta) > 1e-9:
+            coin.rotate(delta * DEGREES, about_point=coin.get_center())
+            st["ang"] = ang
+        coin_h.set_opacity(1.0 if show_heads else 0.0)
+        coin_t.set_opacity(0.0 if show_heads else 1.0)
+        # spin trails only while the coin flies
+        for tr in trails:
+            tr.set_opacity(0.55 if in_flight else 0.0)
+            tr.move_to([cxp, cyp, 0])
+        # labels follow the coin only in the final show on the hand
+        heads_lbl.move_to([cxp, cyp - 0.55, 0])
+        tails_lbl.move_to([cxp, cyp - 0.55, 0])
+        heads_lbl.set_opacity(1.0 if (4.6 <= t <= 5.2 and show_heads) else 0.0)
+        tails_lbl.set_opacity(1.0 if (t > 5.6 and (not show_heads)) else 0.0)
+    g.add_updater(coinflip_upd)
+    return g
+
+
 # ---- prop helpers ----
 def make_board(scale=0.82):
     w, h = 4.4, 3.1
@@ -1180,6 +1471,301 @@ def make_rules_scene(seconds, tracker, cfg):
     return g
 
 
+# ---- BLACKBOARD scene: seconds 22-37, no players, no table ----
+# A big classroom blackboard. Top centre: a heart-eyes emoji with a crown
+# (the winner). Chalk drawings under it: two dice first, then two wads of
+# bills to their right, with a small gap. Everything is drawn stroke by
+# stroke over the 16-second tracker value t = 0..16.
+CHALK = "#F4EFE2"
+
+
+def _heart_shape(width, color, stroke=DARK):
+    pts = []
+    n = 64
+    for i in range(n):
+        th = 2 * math.pi * i / n
+        x = 16 * math.sin(th) ** 3
+        y = (13 * math.cos(th) - 5 * math.cos(2 * th)
+             - 2 * math.cos(3 * th) - math.cos(4 * th))
+        k = width / 32.0
+        pts.append([x * k, y * k, 0])
+    return Polygon(*pts, fill_color=color, fill_opacity=1,
+                   stroke_color=stroke, stroke_width=2.2)
+
+
+def _make_blackboard_emoji():
+    face_col = "#FFCE3A"
+    face = Circle(radius=0.80, fill_color=face_col, fill_opacity=1,
+                  stroke_color=DARK, stroke_width=3)
+    shine = Arc(radius=0.58, start_angle=112 * DEGREES, angle=54 * DEGREES,
+                color="#FFF3C4", stroke_width=5, stroke_opacity=0.85)
+    shine.move_to([-0.04, 0.02, 0])
+    mouth = Ellipse(width=0.60, height=0.46, fill_color="#5A1B1B",
+                    fill_opacity=1, stroke_width=0).move_to([0, -0.30, 0])
+    tongue = Ellipse(width=0.32, height=0.18, fill_color="#FF7F8E",
+                     fill_opacity=1, stroke_width=0).move_to([0, -0.44, 0])
+    cover = Ellipse(width=0.78, height=0.46, fill_color=face_col,
+                    fill_opacity=1, stroke_width=0).move_to([0, -0.18, 0])
+    eyes = VGroup()
+    for cx in (-0.34, 0.34):
+        h = _heart_shape(0.44, "#E8384F").move_to([cx, 0.24, 0])
+        gl = Circle(radius=0.045, fill_color="#FFD9DF", fill_opacity=0.95,
+                    stroke_width=0).move_to([cx - 0.07, 0.32, 0])
+        eyes.add(h, gl)
+    emoji = VGroup(face, shine, mouth, tongue, cover, eyes)
+    emoji._eyes = eyes
+    return emoji
+
+
+def _make_blackboard_crown():
+    body = Polygon([-0.56, 0, 0], [0.56, 0, 0], [0.66, 0.50, 0],
+                   [0.30, 0.26, 0], [0, 0.62, 0], [-0.30, 0.26, 0],
+                   [-0.66, 0.50, 0], fill_color=GOLD, fill_opacity=1,
+                   stroke_color=DARK, stroke_width=2.5)
+    band = Line([-0.54, 0.10, 0], [0.54, 0.10, 0], color=GOLD_DARK,
+                stroke_width=5)
+    gems = VGroup()
+    for x, c in ((-0.34, CORAL), (0.0, TEAL), (0.34, CORAL)):
+        gems.add(Circle(radius=0.055, fill_color=c, fill_opacity=1,
+                        stroke_color=DARK, stroke_width=1).move_to([x, 0.05, 0]))
+    tips = VGroup()
+    for p in ((-0.66, 0.50, 0), (0.0, 0.62, 0), (0.66, 0.50, 0)):
+        tips.add(Circle(radius=0.05, fill_color="#FFF6E8", fill_opacity=1,
+                        stroke_width=0).move_to(p))
+    return VGroup(body, band, gems, tips)
+
+
+def _make_chalk_die(value, s=1.3):
+    outline = RoundedRectangle(corner_radius=0.14 * s, width=s, height=s,
+                               fill_opacity=0, stroke_color=CHALK,
+                               stroke_width=5)
+    pos = {
+        1: [(0, 0)],
+        2: [(-0.22, 0.22), (0.22, -0.22)],
+        3: [(-0.22, 0.22), (0, 0), (0.22, -0.22)],
+        4: [(-0.22, 0.22), (-0.22, -0.22), (0.22, 0.22), (0.22, -0.22)],
+        5: [(-0.22, 0.22), (-0.22, -0.22), (0, 0), (0.22, 0.22), (0.22, -0.22)],
+        6: [(-0.22, 0.22), (-0.22, 0), (-0.22, -0.22),
+            (0.22, 0.22), (0.22, 0), (0.22, -0.22)],
+    }[value]
+    dots = VGroup()
+    for dx, dy in pos:
+        dots.add(Circle(radius=0.10 * s, fill_color=CHALK, fill_opacity=1,
+                        stroke_width=0).move_to([dx * s, dy * s, 0]))
+    return VGroup(outline, dots)
+
+
+def _make_chalk_wad(w=1.45, h=0.86):
+    outer = RoundedRectangle(corner_radius=0.10, width=w, height=h,
+                             fill_opacity=0, stroke_color=CHALK,
+                             stroke_width=5)
+    inner = RoundedRectangle(corner_radius=0.07, width=w - 0.20,
+                             height=h - 0.20, fill_opacity=0,
+                             stroke_color=CHALK, stroke_width=2.5,
+                             stroke_opacity=0.85)
+    band = Rectangle(width=0.44, height=h - 0.12, fill_opacity=0,
+                     stroke_color=CHALK, stroke_width=3)
+    dollar = Text("$", font_size=54, color=CHALK, weight=BOLD)
+    return VGroup(outer, inner, band, dollar)
+
+
+def make_blackboard_scene(seconds, tracker, cfg):
+    g = VGroup()
+
+    # --- wooden frame + dark green board ---
+    frame = RoundedRectangle(corner_radius=0.14, width=12.95, height=7.25,
+                             fill_color=WOOD_DARK, fill_opacity=1,
+                             stroke_color=DARK, stroke_width=3.5)
+    board = RoundedRectangle(corner_radius=0.06, width=12.35, height=6.70,
+                             fill_color="#1F4A3C", fill_opacity=1,
+                             stroke_color="#122E25", stroke_width=3)
+    frame = frame.move_to([0, 0, 0])
+    board = board.move_to([0, 0, 0])
+    # faint old chalk smudges (texture only)
+    smudges = VGroup()
+    for (x, y, w, h, op) in ((-3.9, 1.3, 3.4, 1.3, 0.045),
+                             (3.2, -1.9, 3.0, 1.1, 0.04),
+                             (0.4, 0.4, 2.6, 0.9, 0.03),
+                             (-1.8, -2.4, 2.8, 0.8, 0.035)):
+        smudges.add(Ellipse(width=w, height=h, fill_color="#DDEFE2",
+                            fill_opacity=op, stroke_width=0).move_to([x, y, 0]))
+    g.add(frame, board, smudges)
+
+    # --- winner emoji + crown, top centre ---
+    emoji = _make_blackboard_emoji()
+    face_center = np.array([0.0, 1.92, 0.0])
+    emoji.move_to(face_center)
+    crown = _make_blackboard_crown()
+    crown.scale(1.0)
+    crown.move_to([0.0, face_center[1] + 0.78 + 0.26, 0])
+    crown.rotate(-7 * DEGREES, about_point=crown.get_center())
+    emoji._base_w = emoji.width
+    crown._base_w = crown.width
+    crown._base_pos = crown.get_center().copy()
+    g.add(emoji, crown)
+
+    # small sparkle stars near the crown (beat in after the emoji pops)
+    sparks = VGroup()
+    for (x, y, r) in ((-1.25, 2.75, 0.15), (1.30, 2.85, 0.13),
+                      (1.70, 2.30, 0.10), (-1.70, 2.25, 0.10),
+                      (0.0, 3.15, 0.11)):
+        sparks.add(_star4(r, color="#FFF2B0").move_to([x, y, 0]))
+    g.add(sparks)
+
+    # --- chalk drawings: 2 dice, then 2 wads of bills beside them ---
+    die1 = _make_chalk_die(5, 1.30).move_to([-2.35, -0.55, 0])
+    die1.rotate(5 * DEGREES, about_point=die1.get_center())
+    die2 = _make_chalk_die(3, 1.30).move_to([-0.88, -0.50, 0])
+    die2.rotate(-6 * DEGREES, about_point=die2.get_center())
+    wad1 = _make_chalk_wad(1.45, 0.86).move_to([1.35, -0.50, 0])
+    wad1.rotate(6 * DEGREES, about_point=wad1.get_center())
+    wad2 = _make_chalk_wad(1.45, 0.86).move_to([3.05, -0.44, 0])
+    wad2.rotate(-5 * DEGREES, about_point=wad2.get_center())
+    dice_g = VGroup(die1, die2)
+    wads_g = VGroup(wad1, wad2)
+    chalks = VGroup(die1, die2, wad1, wad2)
+    g.add(chalks)
+
+    # chalk "2X" marks: one above the dice, one above the bills
+    two_dice = Text("2X", font_size=58, color=CHALK, weight=BOLD)
+    two_dice.move_to([dice_g.get_center()[0], 0.58, 0])
+    two_dice.rotate(-5 * DEGREES, about_point=two_dice.get_center())
+    two_wads = Text("2X", font_size=58, color=CHALK, weight=BOLD)
+    two_wads.move_to([wads_g.get_center()[0], 0.58, 0])
+    two_wads.rotate(5 * DEGREES, about_point=two_wads.get_center())
+    g.add(two_dice, two_wads)
+
+    # --- draw schedule: descriptors capture final (placed) strokes ---
+    draws = []
+
+    def add_partial(mob, t0, t1):
+        draws.append({"mob": mob, "base": mob.copy(), "t0": t0, "t1": t1,
+                      "mode": "partial", "done": False})
+
+    def add_pop(mob, t0, t1):
+        draws.append({"mob": mob, "base": mob.copy(), "t0": t0, "t1": t1,
+                      "mode": "pop", "done": False,
+                      "center": mob.get_center().copy(),
+                      "w": mob.width, "op": mob.get_fill_opacity()})
+
+    # die1
+    add_partial(die1[0], 1.15, 2.45)
+    for i, dot in enumerate(die1[1]):
+        add_pop(dot, 2.50 + i * 0.10, 2.72 + i * 0.10)
+    # die2
+    add_partial(die2[0], 3.25, 4.55)
+    for i, dot in enumerate(die2[1]):
+        add_pop(dot, 4.60 + i * 0.12, 4.84 + i * 0.12)
+    # wad1
+    add_partial(wad1[0], 6.75, 7.65)
+    add_partial(wad1[1], 7.45, 8.05)
+    add_partial(wad1[2], 7.95, 8.45)
+    add_pop(wad1[3], 8.40, 8.85)
+    # wad2
+    add_partial(wad2[0], 9.35, 10.25)
+    add_partial(wad2[1], 10.05, 10.65)
+    add_partial(wad2[2], 10.55, 11.05)
+    add_pop(wad2[3], 11.00, 11.45)
+    # "2X" marks pop in after their drawings finish
+    add_pop(two_dice, 11.45, 11.90)
+    add_pop(two_wads, 11.90, 12.35)
+
+    for d in draws:
+        mob = d["mob"]
+        if d["mode"] == "partial":
+            mob.set_fill(opacity=0)
+            mob.set_stroke(opacity=0)
+        else:
+            mob.set_fill(opacity=0)
+    for d in draws:
+        d["base"] = d["mob"].copy()
+
+    stars_base = [(s.get_center().copy(), s.copy()) for s in sparks]
+    dice_base_c = dice_g.get_center().copy()
+    dice_base_w = dice_g.width
+    wads_base_c = wads_g.get_center().copy()
+    wads_base_w = wads_g.width
+    eyes_base_w = emoji._eyes.width
+    eyes_base_c = emoji._eyes.get_center().copy()
+    emoji._ang = [0.0]
+
+    def _seg(t, a, b):
+        if t <= a:
+            return 0.0
+        if t >= b:
+            return 1.0
+        return ease((t - a) / (b - a))
+
+    def _over(t, a, b):
+        u = _seg(t, a, b)
+        # ease-out with a tiny overshoot
+        return 1.0 + 2.70158 * (u - 1) ** 3 + 1.70158 * (u - 1) ** 2
+
+    def bb_upd(m):
+        t = float(tracker.get_value())
+        # emoji + crown pop in
+        pe = max(0.001, _over(t, 0.15, 0.95))
+        emoji.scale_to_fit_width(max(0.05, emoji._base_w * pe))
+        bob = 0.045 * math.sin((t - 0.95) * 2.0) if t > 0.95 else 0.0
+        emoji.move_to([face_center[0], face_center[1] + bob, 0])
+        emoji.set_opacity(min(1.0, _seg(t, 0.15, 0.40)))
+        # crown follows the emoji head and pops a bit later
+        pc = max(0.001, _over(t, 0.70, 1.35))
+        crown.scale_to_fit_width(max(0.05, crown._base_w * pc))
+        crown.move_to([crown._base_pos[0], crown._base_pos[1] + bob, 0])
+        crown.set_opacity(min(1.0, _seg(t, 0.70, 0.95)))
+        # heart eyes pulse (only after the emoji pop is over)
+        if t > 1.0:
+            ep = 1.0 + 0.07 * math.sin(t * 3.0)
+            emoji._eyes.scale_to_fit_width(max(0.05, eyes_base_w * ep))
+            emoji._eyes.move_to([eyes_base_c[0], eyes_base_c[1] + bob, 0])
+        # sparkles twinkle after the crown lands
+        ap = _seg(t, 1.1, 1.7)
+        for i, s in enumerate(sparks):
+            tw = 0.5 + 0.5 * math.sin(t * 3.2 + i * 1.4)
+            s.set_opacity(ap * (0.15 + 0.85 * max(0.0, tw) ** 2))
+            c0, base_i = stars_base[i]
+            s.scale_to_fit_width(max(0.01, base_i.width * (0.75 + 0.35 * tw)))
+            s.move_to(c0)
+        # chalk drawings: reveal strokes
+        for d in draws:
+            if d["done"]:
+                continue
+            t0, t1 = d["t0"], d["t1"]
+            mob = d["mob"]
+            if t >= t1:
+                mob.become(d["base"].copy())
+                if d["mode"] == "partial":
+                    mob.set_fill(opacity=0)
+                    mob.set_stroke(opacity=1)
+                else:
+                    mob.set_fill(opacity=1)
+                d["done"] = True
+            elif t > t0:
+                u = ease((t - t0) / (t1 - t0))
+                if d["mode"] == "partial":
+                    part = d["base"].copy()
+                    part.pointwise_become_partial(d["base"], 0, max(0.001, u))
+                    mob.become(part)
+                    mob.set_fill(opacity=0)
+                    mob.set_stroke(opacity=1)
+                else:
+                    mob.become(d["base"].copy())
+                    mob.set_fill(opacity=max(0.001, u))
+                    mob.scale_to_fit_width(max(0.01, d["w"] * (0.25 + 0.75 * u)))
+                    mob.move_to(d["center"])
+        # gentle emphasis pulses after everything is drawn
+        for grp, base_c, base_w, a in ((dice_g, dice_base_c, dice_base_w, 12.0),
+                                       (wads_g, wads_base_c, wads_base_w, 13.6)):
+            u = max(0.0, min(1.0, (t - a) / 1.1))
+            pulse = math.sin(math.pi * u) if 0.0 < u < 1.0 else 0.0
+            grp.scale_to_fit_width(max(0.05, base_w * (1.0 + 0.045 * pulse)))
+            grp.move_to(base_c)
+
+    g.add_updater(bb_upd)
+    return g
+
+
 def build_beat(seconds, tracker, cfg):
     style = cfg["style"]
     font = style.get("font", "DejaVu Sans")
@@ -1192,6 +1778,10 @@ def build_beat(seconds, tracker, cfg):
         return make_faceoff_scene(seconds, tracker, cfg)
     if _nums and min(_nums) >= 7 and max(_nums) <= 15:
         return make_rules_scene(seconds, tracker, cfg)
+    if _nums and min(_nums) >= 16 and max(_nums) <= 21:
+        return make_coinflip_scene(seconds, tracker, cfg)
+    if _nums and min(_nums) >= 22 and max(_nums) <= 37:
+        return make_blackboard_scene(seconds, tracker, cfg)
     chars = _chars_from(seconds)
     st0 = seconds[0].get("state", {})
 
