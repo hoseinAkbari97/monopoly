@@ -79,6 +79,8 @@ def group_beats(seconds):
             key = "GAMEBOARD"
         elif 50 <= n <= 58:
             key = "RIVALPATH"
+        elif 59 <= n <= 66:
+            key = "WINPRESS"
         else:
             key = s["beat"]["id"]
         if groups and groups[-1]["id"] == key:
@@ -2555,6 +2557,539 @@ def make_rivalpath_scene(seconds, tracker, cfg):
     return g
 
 
+# Seconds 59-66: game over / winner announced, then winner with crown and
+# sunglasses at a press table with microphones and journalists (t = 0..8).
+def make_winnerpress_scene(seconds, tracker, cfg):
+    import random
+    g = VGroup()
+    you_blue = PLAYER_BLUE
+
+    def _w(t, a, b):
+        if t <= a:
+            return 0.0
+        if t >= b:
+            return 1.0
+        return ease((t - a) / (b - a))
+
+    def _win(t, a, b, edge=0.30):
+        if t <= a or t >= b:
+            return 0.0
+        if t < a + edge:
+            return ease((t - a) / edge)
+        if t > b - edge:
+            return 1.0 - ease((t - (b - edge)) / edge)
+        return 1.0
+
+    def _over(t, a, b):
+        u = _w(t, a, b)
+        return 1.0 + 2.70158 * (u - 1) ** 3 + 1.70158 * (u - 1) ** 2
+
+    # ================= room background (both phases) =================
+    wall = Rectangle(width=16.4, height=9.4, fill_color=WALL_TEAL,
+                     fill_opacity=1, stroke_width=0)
+    floor = Rectangle(width=16.4, height=1.8, fill_color=FLOOR_TEAL,
+                      fill_opacity=1, stroke_width=0).move_to([0, -3.30, 0])
+    baseboard = Line([-8.2, -2.58, 0], [8.2, -2.58, 0],
+                     color="#1F5E66", stroke_width=7)
+    glow = Ellipse(width=11.0, height=3.4, fill_color="#FFF6DA",
+                   fill_opacity=0.10, stroke_width=0).move_to([0, -0.3, 0])
+    g.add(wall, floor, baseboard, glow)
+
+    # ================= phase 1: game over, you win =================
+    bs = 3.55
+    bx, by = 0.0, 0.10
+    c = bs / 11.0
+    board_parts = VGroup()
+    b_shadow = RoundedRectangle(corner_radius=0.08, width=bs + 0.16,
+                                height=bs + 0.16, fill_color=DARK,
+                                fill_opacity=0.22, stroke_width=0).move_to(
+        [bx + 0.08, by - 0.10, 0])
+    b_outer = RoundedRectangle(corner_radius=0.07, width=bs, height=bs,
+                               fill_color=BOARD_TAN, fill_opacity=1,
+                               stroke_color=DARK, stroke_width=3).move_to([bx, by, 0])
+    b_field = Rectangle(width=9 * c, height=9 * c, fill_color="#E9F1E3",
+                        fill_opacity=1, stroke_color=DARK,
+                        stroke_width=1.5).move_to([bx, by, 0])
+    board_parts.add(b_shadow, b_outer, b_field)
+    band_cols = [MUSTARD, CORAL, TEAL, you_blue, GREEN, MUSTARD, CORAL, TEAL, you_blue]
+    for idx in range(40):
+        if idx <= 10:
+            col, row = 10 - idx, 0
+        elif idx <= 20:
+            col, row = 0, idx - 10
+        elif idx <= 30:
+            col, row = idx - 20, 10
+        else:
+            col, row = 10, 10 - (idx - 30)
+        cx = bx - bs / 2 + (col + 0.5) * c
+        cy = by - bs / 2 + (row + 0.5) * c
+        corner = idx in (0, 10, 20, 30)
+        tile = Rectangle(width=c, height=c,
+                         fill_color="#FBE3DD" if idx == 0 else ("#F7EEDD" if corner else "#FCF8EE"),
+                         fill_opacity=1, stroke_color=DARK,
+                         stroke_width=0.9).move_to([cx, cy, 0])
+        board_parts.add(tile)
+        if not corner:
+            if idx <= 9 or 21 <= idx <= 29:
+                bw, bh = c - 0.03, 0.085
+            else:
+                bw, bh = 0.085, c - 0.03
+            # band on the inner edge
+            if idx <= 9:
+                off = np.array([0.0, c / 2 - 0.05, 0.0])
+            elif idx <= 19:
+                off = np.array([c / 2 - 0.05, 0.0, 0.0])
+            elif idx <= 29:
+                off = np.array([0.0, -c / 2 + 0.05, 0.0])
+            else:
+                off = np.array([-c / 2 + 0.05, 0.0, 0.0])
+            band = Rectangle(width=bw, height=bh,
+                             fill_color=band_cols[idx % len(band_cols)],
+                             fill_opacity=1, stroke_width=0).move_to(
+                np.array([cx, cy, 0.0]) + off)
+            board_parts.add(band)
+        if idx == 0:
+            board_parts.add(Text("GO", font_size=12, color=CORAL,
+                                 weight=BOLD).move_to([cx, cy, 0]))
+    # centre ribbon (sits behind the stamp)
+    ribbon = RoundedRectangle(corner_radius=0.05, width=1.25, height=0.30,
+                              fill_color=CORAL, fill_opacity=1,
+                              stroke_color=DARK, stroke_width=1.5).move_to([bx, by, 0])
+    ribbon.rotate(-25 * DEGREES)
+    ribbon_txt = Text("MONOPOLY", font_size=12, color="#FFF6E8",
+                      weight=BOLD).move_to([bx, by, 0]).rotate(-25 * DEGREES)
+    board_parts.add(ribbon, ribbon_txt)
+    board1 = board_parts
+
+    tok_you1 = make_token(you_blue).scale(1.6).move_to(
+        [bx + 5 * c, by - 4.5 * c, 0])
+    tok_riv1 = make_token(RIVAL_CORAL).scale(1.35).move_to(
+        [bx + 2.5 * c, by - 4.5 * c, 0])
+    tok_you1_c = tok_you1.get_center().copy()
+    tok_riv1_c = tok_riv1.get_center().copy()
+
+    # GAME OVER stamp
+    st_rect = RoundedRectangle(corner_radius=0.12, width=3.15, height=0.92,
+                               fill_color=CREAM, fill_opacity=0.94,
+                               stroke_color=CORAL, stroke_width=7)
+    st_txt = Text("GAME OVER", font_size=48, color=CORAL, weight=BOLD)
+    st_txt.scale_to_fit_width(2.55)
+    stamp = VGroup(st_rect, st_txt)
+    stamp.move_to([bx, by, 0])
+    stamp.rotate(-7 * DEGREES)
+    stamp_c = stamp.get_center().copy()
+    stamp_w = stamp.width
+
+    # YOU WIN plate
+    wp_grp = VGroup()
+    wp_rect = RoundedRectangle(corner_radius=0.22, width=6.1, height=1.55,
+                               fill_color=you_blue, fill_opacity=1,
+                               stroke_color=DARK, stroke_width=4)
+    wp_txt = Text("YOU WIN!", font_size=86, color="#FFF6E8", weight=BOLD)
+    if wp_txt.width > 5.0:
+        wp_txt.scale_to_fit_width(5.0)
+    wp_grp.add(wp_rect, wp_txt)
+    wp_grp.move_to([0, 0.38, 0])
+    wp_c = wp_grp.get_center().copy()
+    wp_w = wp_grp.width
+    sub_txt = Text("THE GAME IS OVER", font_size=32, color=DARK,
+                   weight=BOLD).move_to([0, -0.78, 0])
+
+    # crown above the plate
+    win_crown = make_crown()
+    win_crown.scale_to_fit_width(1.25)
+    # add gold tips and gems
+    wc_tips = VGroup()
+    f_w = 1.25 / 0.76
+    wc_h = 0.40 * f_w
+    wc_bottom = -wc_h / 2
+    for (px, py) in ((-0.38 * f_w, wc_bottom + 0.32 * f_w),
+                     (0.0, wc_bottom + 0.40 * f_w),
+                     (0.38 * f_w, wc_bottom + 0.32 * f_w)):
+        wc_tips.add(Circle(radius=0.065, fill_color=MUSTARD, fill_opacity=1,
+                           stroke_color=DARK, stroke_width=2).move_to([px, py, 0]))
+    wc_band = RoundedRectangle(corner_radius=0.03, width=1.25 * 0.97,
+                               height=0.13, fill_color=GOLD_DARK,
+                               fill_opacity=1, stroke_color=DARK,
+                               stroke_width=2).move_to([0, wc_bottom + 0.07, 0])
+    wc_gems = VGroup()
+    for gx, gcol in ((-0.36, CORAL), (0.0, you_blue), (0.36, CORAL)):
+        wc_gems.add(Circle(radius=0.05, fill_color=gcol, fill_opacity=1,
+                           stroke_color=DARK, stroke_width=1.5).move_to(
+            [gx, wc_bottom + 0.07, 0]))
+    win_crown = VGroup(win_crown, wc_tips, wc_band, wc_gems)
+    win_crown.move_to([0, 1.55, 0])
+    win_crown.rotate(-5 * DEGREES)
+    win_crown_c = win_crown.get_center().copy()
+    win_crown_orig_w = win_crown.width
+
+    # confetti
+    rng = random.Random(11)
+    conf_cols = [MUSTARD, CORAL, TEAL, "#FFF3D8", you_blue, CREAM]
+    conf = []
+    for i in range(64):
+        w = rng.uniform(0.10, 0.20)
+        h = rng.uniform(0.05, 0.11)
+        piece = Rectangle(width=w, height=h, fill_color=conf_cols[i % len(conf_cols)],
+                          fill_opacity=1, stroke_width=0)
+        conf.append({
+            "m": piece,
+            "x0": rng.uniform(-7.0, 7.0),
+            "y0": rng.uniform(4.2, 6.4),
+            "vy": rng.uniform(1.5, 2.5),
+            "t0": rng.uniform(1.25, 2.60),
+            "amp": rng.uniform(0.2, 0.55),
+            "fr": rng.uniform(1.2, 2.6),
+            "ph": rng.uniform(0.0, 6.28),
+            "rot": rng.uniform(-170.0, 170.0),
+            "last": 0.0,
+        })
+
+    p1 = VGroup(board1, tok_you1, tok_riv1, stamp, wp_grp, sub_txt, win_crown,
+                *[cf["m"] for cf in conf])
+    g.add(p1)
+
+    # ================= phase 2: press conference =================
+    S = 1.08
+    char = make_observer("happy", "stand", scale=S)
+    shift = np.array([0.0, -0.50, 0.0]) - char.get_center()
+    char.shift(shift)
+
+    def lp(lx, ly):
+        return np.array([lx * S, ly * S, 0.0]) + shift
+
+    # desk in front of the character
+    desk_front = RoundedRectangle(corner_radius=0.06, width=7.5, height=2.90,
+                                  fill_color="#EADFC8", fill_opacity=1,
+                                  stroke_color=DARK, stroke_width=3).move_to([0, -2.70, 0])
+    desk_trim = Line([-3.6, -1.62, 0], [3.6, -1.62, 0], color=DARK,
+                     stroke_width=2, stroke_opacity=0.25)
+    desk_top = RoundedRectangle(corner_radius=0.09, width=8.0, height=0.24,
+                                fill_color="#FFF6E8", fill_opacity=1,
+                                stroke_color=DARK, stroke_width=3).move_to([0, -1.25, 0])
+    desk_plate = RoundedRectangle(corner_radius=0.08, width=1.9, height=0.44,
+                                  fill_color=you_blue, fill_opacity=1,
+                                  stroke_color=DARK, stroke_width=2.5).move_to([0, -2.10, 0])
+    desk_lbl = Text("WINNER", font_size=22, color="#FFF6E8",
+                    weight=BOLD).move_to([0, -2.10, 0])
+
+    # microphones on the table, pointing at the winner
+    def make_mic(head_col, band_col, handle_len):
+        root = VGroup()
+        handle = RoundedRectangle(corner_radius=0.07, width=0.16,
+                                  height=handle_len, fill_color="#2D2A27",
+                                  fill_opacity=1, stroke_color=DARK,
+                                  stroke_width=2).move_to([0, handle_len / 2, 0])
+        band = Rectangle(width=0.20, height=0.17, fill_color=band_col,
+                         fill_opacity=1, stroke_color=DARK,
+                         stroke_width=1.5).move_to([0, handle_len - 0.15, 0])
+        head = Circle(radius=0.215, fill_color=head_col, fill_opacity=1,
+                      stroke_color=DARK, stroke_width=2.5).move_to(
+            [0, handle_len + 0.15, 0])
+        root.add(handle, band, head)
+        for dy in (-0.08, 0.0, 0.08):
+            half = math.sqrt(max(0.0, 0.215 ** 2 - dy ** 2)) - 0.03
+            root.add(Line(head.get_center() + np.array([-half, dy, 0.0]),
+                          head.get_center() + np.array([half, dy, 0.0]),
+                          color="#6E7A80", stroke_width=2.2,
+                          stroke_opacity=0.65))
+        return root
+
+    mic_specs = [
+        (-3.00, -24, MUSTARD, 1.08, "#B9C2C6"),
+        (-2.00, -15, CORAL, 1.26, "#C7CED1"),
+        (-1.00, -7, TEAL, 1.00, "#AEB8BD"),
+        (0.00, 0, MUSTARD, 1.24, "#C7CED1"),
+        (1.00, 7, CORAL, 1.02, "#AEB8BD"),
+        (2.00, 15, TEAL, 1.26, "#C7CED1"),
+        (3.00, 24, MUSTARD, 1.04, "#B9C2C6"),
+    ]
+    mics = VGroup()
+    for mx, tilt, bcol, hlen, hcol in mic_specs:
+        m = make_mic(hcol, bcol, hlen)
+        m.rotate(tilt * DEGREES, about_point=[0, 0, 0])
+        m.shift([mx, -1.25, 0])
+        mics.add(m)
+
+    # journalists: backs of heads in the foreground
+    j_cols = ["#1C3F46", "#22343A", "#1B3D3D", "#2A3B42", "#1E3C42", "#24353B"]
+    j_specs = [
+        (-6.00, -2.96, 0.55, 0.0, None),
+        (-3.70, -2.88, 0.58, 0.35, "phone"),
+        (-1.35, -3.00, 0.55, 0.9, None),
+        (1.05, -2.90, 0.59, 1.5, "pad"),
+        (3.45, -3.02, 0.55, 2.1, None),
+        (5.85, -2.95, 0.56, 2.7, "phone"),
+    ]
+    journos = VGroup()
+    j_heads = []
+    for ji, (jx, jy, jr, ph, acc) in enumerate(j_specs):
+        jcol = j_cols[ji % len(j_cols)]
+        shoulders = Ellipse(width=1.85, height=1.15, fill_color=jcol,
+                            fill_opacity=1, stroke_color="#14343A",
+                            stroke_width=2).move_to([jx, -3.62, 0])
+        hgrp = VGroup()
+        head = Circle(radius=jr, fill_color=jcol, fill_opacity=1,
+                      stroke_color="#14343A", stroke_width=2.5).move_to([jx, jy, 0])
+        hgrp.add(head)
+        for sgn in (-1, 1):
+            hgrp.add(Circle(radius=0.10, fill_color=jcol, fill_opacity=1,
+                            stroke_color="#14343A", stroke_width=2).move_to(
+                [jx + sgn * jr * 0.98, jy - 0.05, 0]))
+        # soft rim light on the top-left of each head
+        rim = Arc(radius=jr * 0.93, start_angle=105 * DEGREES, angle=80 * DEGREES,
+                  color="#4F8C96", stroke_width=4,
+                  stroke_opacity=0.55).move_to([jx, jy, 0])
+        hgrp.add(rim)
+        if ji == 1:  # bun
+            hgrp.add(Circle(radius=0.20, fill_color=jcol, fill_opacity=1,
+                            stroke_color="#14343A", stroke_width=2).move_to(
+                [jx - 0.05, jy + jr + 0.10, 0]))
+        if ji == 4:  # short hair tuft
+            hgrp.add(Arc(radius=jr * 0.55, start_angle=60 * DEGREES, angle=90 * DEGREES,
+                         color="#14343A", stroke_width=3).move_to([jx + 0.05, jy + 0.18, 0]))
+        if acc == "phone":
+            reach = VGroup()
+            reach.add(Line([jx + 0.28, jy - 1.05, 0], [jx + 0.62, jy + 0.58, 0],
+                           color=jcol, stroke_width=20, stroke_opacity=1))
+            reach.add(Circle(radius=0.17, fill_color=jcol, fill_opacity=1,
+                             stroke_color="#14343A", stroke_width=2).move_to(
+                [jx + 0.62, jy + 0.62, 0]))
+            phone = RoundedRectangle(corner_radius=0.05, width=0.28, height=0.46,
+                                     fill_color="#12262B", fill_opacity=1,
+                                     stroke_color="#0C1C20", stroke_width=2).move_to(
+                [jx + 0.64, jy + 0.98, 0])
+            phone.rotate(10 * DEGREES)
+            screen = RoundedRectangle(corner_radius=0.03, width=0.20, height=0.34,
+                                      fill_color=TEAL, fill_opacity=0.85,
+                                      stroke_width=0).move_to([jx + 0.64, jy + 0.98, 0])
+            screen.rotate(10 * DEGREES)
+            reach.add(phone, screen)
+            hgrp.add(reach)
+        elif acc == "pad":
+            reach = VGroup()
+            reach.add(Line([jx + 0.28, jy - 1.05, 0], [jx + 0.60, jy + 0.52, 0],
+                           color=jcol, stroke_width=20, stroke_opacity=1))
+            reach.add(Circle(radius=0.17, fill_color=jcol, fill_opacity=1,
+                             stroke_color="#14343A", stroke_width=2).move_to(
+                [jx + 0.60, jy + 0.55, 0]))
+            pad = RoundedRectangle(corner_radius=0.04, width=0.46, height=0.58,
+                                   fill_color=CREAM, fill_opacity=1,
+                                   stroke_color=DARK, stroke_width=2).move_to(
+                [jx + 0.66, jy + 0.90, 0])
+            pad.rotate(12 * DEGREES)
+            reach.add(pad)
+            for k in range(3):
+                reach.add(Line([jx + 0.50, jy + 0.98 - k * 0.13, 0],
+                               [jx + 0.84, jy + 0.90 - k * 0.13, 0],
+                               color=DARK, stroke_width=2, stroke_opacity=0.55))
+            hgrp.add(reach)
+        hgrp_base = hgrp.get_center().copy()
+        j_heads.append((hgrp, hgrp_base, ph))
+        journos.add(shoulders, hgrp)
+
+    p2_fixed = VGroup(char, desk_front, desk_trim, desk_top, desk_plate, desk_lbl,
+                      mics, journos)
+    g.add(p2_fixed)
+
+    # sunglasses on the winner
+    shades = VGroup()
+    for (ex, ey, ew, eh) in ((-0.245, 1.56, 0.50, 0.34),
+                             (0.235, 1.54, 0.46, 0.34)):
+        lens = RoundedRectangle(corner_radius=0.08, width=ew * S, height=eh * S,
+                                fill_color="#1B1411", fill_opacity=1,
+                                stroke_color=DARK, stroke_width=3).move_to(lp(ex, ey))
+        shades.add(lens)
+        shades.add(Line(lp(ex - 0.12, ey + 0.09), lp(ex + 0.02, ey - 0.09),
+                        color="#FFF6E8", stroke_width=4, stroke_opacity=0.55))
+    shades.add(Line(lp(-0.02, 1.58), lp(0.07, 1.565), color=DARK, stroke_width=6))
+    shades.add(Line(lp(-0.49, 1.58), lp(-0.63, 1.56), color=DARK, stroke_width=5))
+    shades.add(Line(lp(0.46, 1.56), lp(0.62, 1.54), color=DARK, stroke_width=5))
+    shades_base = shades.get_center().copy()
+
+    # crown on the winner
+    cw = 1.24 * S
+    cr = VGroup()
+    body = make_crown()
+    body.scale_to_fit_width(cw)
+    body.move_to([0, 0, 0])
+    b_h = body.height
+    b_bot = -b_h / 2
+    f_c = cw / 0.76
+    cr.add(body)
+    for px, py in ((-0.38 * f_c, b_bot + 0.32 * f_c),
+                   (0.0, b_bot + 0.40 * f_c),
+                   (0.38 * f_c, b_bot + 0.32 * f_c)):
+        cr.add(Circle(radius=0.065, fill_color=MUSTARD, fill_opacity=1,
+                      stroke_color=DARK, stroke_width=2).move_to([px, py, 0]))
+    cr.add(RoundedRectangle(corner_radius=0.03, width=cw * 0.97, height=0.14,
+                            fill_color=GOLD_DARK, fill_opacity=1,
+                            stroke_color=DARK, stroke_width=2).move_to(
+        [0, b_bot + 0.075, 0]))
+    for gx, gcol in ((-0.36, CORAL), (0.0, you_blue), (0.36, CORAL)):
+        cr.add(Circle(radius=0.055, fill_color=gcol, fill_opacity=1,
+                      stroke_color=DARK, stroke_width=1.5).move_to(
+            [gx, b_bot + 0.075, 0]))
+    head_top_y = lp(0.0, 2.12)[1]
+    crown_base = np.array([lp(0.01, 0.0)[0], head_top_y - 0.06 + b_h / 2, 0.0])
+    cr.move_to(crown_base)
+    cr.rotate(-5 * DEGREES)
+
+    # sparkles around the crown
+    sparkles = []
+    for sx, sy, sph, sw in ((-1.00, 0.30, 0.0, 0.26), (0.98, 0.18, 1.7, 0.22),
+                            (-0.70, 0.92, 3.0, 0.18), (0.62, 0.88, 4.3, 0.20)):
+        st = Star(n=4, outer_radius=sw / 2, inner_radius=sw / 7,
+                  fill_color="#FFF6E8", fill_opacity=1, stroke_width=0)
+        sp = crown_base + np.array([sx, sy, 0.0])
+        st.move_to(sp)
+        sparkles.append((st, sp, sph, sw))
+
+    g.add(shades, cr)
+    for st, sp, sph, sw in sparkles:
+        g.add(st)
+
+    # small question bubbles from the journalists
+    def make_qb(r, qfs, qc):
+        qc = np.array([qc[0], qc[1], 0.0])
+        grp = VGroup()
+        tail = Polygon([qc[0] - r * 0.22, qc[1] - r * 0.90, 0],
+                       [qc[0] + r * 0.30, qc[1] - r * 0.95, 0],
+                       [qc[0] - r * 0.05, qc[1] - r * 1.75, 0],
+                       fill_color="#FFF6E8", fill_opacity=1,
+                       stroke_color=DARK, stroke_width=2.5)
+        circ = Circle(radius=r, fill_color="#FFF6E8", fill_opacity=1,
+                      stroke_color=DARK, stroke_width=3).move_to(qc)
+        mark = Text("?", font_size=qfs, color=CORAL, weight=BOLD).move_to(qc)
+        grp.add(tail, circ, mark)
+        return grp
+
+    qb_defs = [
+        (make_qb(0.50, 56, (-3.70, 1.95)), 4.25, 4.70, 5.42, 5.72),
+        (make_qb(0.36, 40, (-4.95, 0.85)), 4.50, 4.90, 5.30, 5.58),
+        (make_qb(0.42, 46, (4.85, 0.95)), 4.72, 5.12, 5.46, 5.74),
+    ]
+    qb_info = []
+    for grp, a0, a1, b0, b1 in qb_defs:
+        qb_info.append((grp, grp.get_center().copy(), grp.width, a0, a1, b0, b1))
+        g.add(grp)
+
+    # big question bubble
+    bc = np.array([3.72, 2.44, 0.0])
+    q_tail = Polygon([bc[0] - 1.20, bc[1] - 0.70, 0],
+                     [bc[0] - 0.62, bc[1] - 0.72, 0],
+                     [bc[0] - 1.25, bc[1] - 1.42, 0],
+                     fill_color="#FFF9EF", fill_opacity=1,
+                     stroke_color=DARK, stroke_width=3)
+    q_rect = RoundedRectangle(corner_radius=0.26, width=5.6, height=1.52,
+                              fill_color="#FFF9EF", fill_opacity=1,
+                              stroke_color=DARK, stroke_width=3).move_to(bc)
+    q_txt = Text("WHAT IS THE SECRET\nOF YOUR SUCCESS?", font_size=30,
+                 color=DARK, weight=BOLD, line_spacing=1.0).move_to(bc)
+    if q_txt.width > 4.95:
+        q_txt.scale_to_fit_width(4.95)
+    q_bubble = VGroup(q_tail, q_rect, q_txt)
+    q_base_w = q_bubble.width
+    g.add(q_bubble)
+
+    def scene_upd(m):
+        t = float(tracker.get_value())
+        # ================= phase 1 =================
+        v1_out = 1.0 - _w(t, 3.20, 3.50)
+        show1 = _w(t, 0.02, 0.35) * v1_out
+        # board dims when the winner plate arrives
+        b_dim = 1.0 - 0.80 * _w(t, 1.30, 1.70)
+        board1.set_opacity(show1 * b_dim)
+        # tokens
+        tok_v = _w(t, 0.22, 0.50) * v1_out
+        tok_you1.set_opacity(tok_v)
+        tok_riv1.set_opacity(tok_v * 0.95)
+        hop_y = 0.0
+        if 0.45 < t < 2.8:
+            hop_y = 0.06 * abs(math.sin(math.pi * t * 1.6))
+        tok_you1.move_to(tok_you1_c + UP * hop_y)
+        tok_riv1.move_to(tok_riv1_c)
+        # stamp
+        st_op = _w(t, 0.50, 0.72) * (1.0 - _w(t, 1.30, 1.60)) * v1_out
+        stamp.set_opacity(st_op)
+        sp = min(1.0, max(0.0, _over(t, 0.50, 0.95)))
+        stamp.scale_to_fit_width(max(0.05, stamp_w * (0.15 + 0.85 * sp)))
+        stamp.move_to(stamp_c)
+        # win plate
+        wp_op = _w(t, 1.55, 1.78) * v1_out
+        wp_grp.set_opacity(wp_op)
+        wpop = max(0.0, _over(t, 1.58, 2.05))
+        wp_grp.scale_to_fit_width(max(0.05, wp_w * min(1.10, max(0.02, wpop))))
+        wp_grp.move_to(wp_c)
+        sub_txt.set_opacity(_w(t, 1.95, 2.25) * v1_out)
+        # win crown
+        wc_op = _w(t, 1.92, 2.08) * v1_out
+        win_crown.set_opacity(wc_op)
+        wcp = max(0.0, _over(t, 1.95, 2.42))
+        win_crown.scale_to_fit_width(max(0.05, win_crown_orig_w * min(1.12, max(0.02, wcp))))
+        wbob = 0.05 * math.sin(t * 3.2)
+        win_crown.move_to(win_crown_c + UP * wbob)
+        # confetti
+        for cf in conf:
+            piece = cf["m"]
+            dt = t - cf["t0"]
+            if dt <= 0 or t >= 3.80:
+                piece.set_opacity(0.0)
+                continue
+            x = cf["x0"] + cf["amp"] * math.sin(cf["fr"] * dt + cf["ph"])
+            y = cf["y0"] - cf["vy"] * dt
+            if y < -4.15:
+                piece.set_opacity(0.0)
+                continue
+            ang = cf["rot"] * dt
+            piece.rotate(ang - cf["last"], about_point=piece.get_center())
+            cf["last"] = ang
+            piece.move_to([x, y, 0.0])
+            piece.set_opacity(_w(dt, 0.0, 0.08) * v1_out)
+
+        # ================= phase 2 =================
+        v2 = _win(t, 3.44, 8.60, 0.34)
+        p2_fixed.set_opacity(v2)
+        if v2 > 0:
+            for hg, hbase, ph in j_heads:
+                hg.move_to(hbase + UP * 0.045 * math.sin(t * 2.3 + ph))
+        # shades slide down onto the eyes
+        sh_op = _w(t, 4.02, 4.28) * v2
+        shades.set_opacity(sh_op)
+        sh_u = ease(min(1.0, max(0.0, (t - 4.02) / 0.34)))
+        shades.move_to(shades_base + UP * 0.30 * (1.0 - sh_u))
+        # crown drops onto the head
+        cr_op = _w(t, 3.98, 4.12) * v2
+        cr.set_opacity(cr_op)
+        cr_u = ease(min(1.0, max(0.0, (t - 4.02) / 0.42)))
+        drop = 1.20 * (1.0 - cr_u)
+        if t > 4.44:
+            drop += 0.09 * math.exp(-5.0 * (t - 4.44)) * abs(math.sin((t - 4.44) * 11.0))
+        cr.move_to(crown_base + UP * drop)
+        # sparkles
+        for st, sp, sph, sw in sparkles:
+            tw = 0.5 + 0.5 * math.sin(t * 6.0 + sph)
+            st.set_opacity(_w(t, 4.42, 4.60) * tw * v2)
+            st.scale_to_fit_width(max(0.02, sw * (0.45 + 0.55 * tw)))
+            st.move_to(sp + UP * 0.05 * math.sin(t * 2.0 + sph))
+        # small question bubbles
+        for grp, qc, qw, a0, a1, b0, b1 in qb_info:
+            qop = _w(t, a0, a0 + 0.10) * (1.0 - _w(t, b0, b1)) * v2
+            grp.set_opacity(qop)
+            pop = max(0.0, _over(t, a0, a1))
+            grp.scale_to_fit_width(max(0.03, qw * min(1.14, max(0.03, pop))))
+            grp.move_to(qc + UP * 0.045 * math.sin(t * 2.6 + a0 * 3.0))
+        # big question bubble
+        qop = _w(t, 5.50, 5.64) * v2
+        q_bubble.set_opacity(qop)
+        qpop = max(0.0, _over(t, 5.52, 6.02))
+        q_bubble.scale_to_fit_width(max(0.05, q_base_w * min(1.12, max(0.02, qpop))))
+        q_bubble.move_to(bc + UP * 0.04 * math.sin(t * 4.6))
+
+    g.add_updater(scene_upd)
+    return g
+
+
 def build_beat(seconds, tracker, cfg):
     style = cfg["style"]
     font = style.get("font", "DejaVu Sans")
@@ -2575,6 +3110,8 @@ def build_beat(seconds, tracker, cfg):
         return make_game_scene(seconds, tracker, cfg)
     if _nums and min(_nums) >= 50 and max(_nums) <= 58:
         return make_rivalpath_scene(seconds, tracker, cfg)
+    if _nums and min(_nums) >= 59 and max(_nums) <= 66:
+        return make_winnerpress_scene(seconds, tracker, cfg)
     chars = _chars_from(seconds)
     st0 = seconds[0].get("state", {})
 
