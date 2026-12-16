@@ -15,16 +15,16 @@
     "seconds_in_beat": 4
   },
   "narration": {
-    "text": "The main character receives a pile of money twice as large as the opponent's.",
+    "text": "Are you saying extraordinary luck that was mentioned at the beginning of the game? Or are you talking about smart decisions, strategies and skills that led to victory?",
     "language": "en",
     "source_audio": "part-1.wav",
     "audio_position": 76.53
   },
   "shot": {
-    "type": "reveal",
+    "type": "split_screen",
     "framing": "medium",
     "angle": "eye_level",
-    "focus": "money"
+    "focus": "conclusion"
   },
   "composition": {
     "layers": [
@@ -110,16 +110,16 @@
       "id": "observer",
       "role": "protagonist",
       "pose": "stand",
-      "expression": "happy",
+      "expression": "confident",
       "gaze": "camera",
-      "facing": "right",
+      "facing": "center",
       "position": [
-        -4.6,
-        -0.85
+        3.5,
+        -0.5
       ],
-      "scale": 0.72,
+      "scale": 0.85,
       "idle": {
-        "bob": 0.018,
+        "bob": 0.012,
         "phase": 0.0
       },
       "details": {
@@ -137,8 +137,8 @@
           "shape": "round",
           "rim": "#3B2C1E",
           "rim_width": 5,
-          "lens": "#FFFFFF",
-          "asymmetric": true,
+          "lens": "#111111",
+          "asymmetric": false,
           "bridge": true
         },
         "face": {
@@ -148,91 +148,29 @@
           "cheeks": "#E8907A",
           "lens_shine": true,
           "chin_line": true,
-          "mouth": "happy"
+          "mouth": "confident"
         },
         "wardrobe": {
-          "vest_left": "#F05A4A",
-          "vest_right": "#EFC13B",
-          "vest_pattern": "cream dots + stitch lines + pocket flaps",
-          "socks": "#EFC13B",
-          "shoe_shine": true,
-          "seam": true,
-          "buttons": 3,
+          "suit": "#1A1A2E",
+          "suit_pattern": "solid",
           "collar": "#FFF6E8",
-          "tie": "#4FA9A6",
-          "shorts": "#4FA9A6",
-          "sleeves": "vest"
+          "tie": "#2C3E50",
+          "shirt": "#FFF6E8",
+          "shoes": "#1A1A1A",
+          "socks": "#1A1A2E"
         },
         "limbs": {
           "color": "#3B2C1E",
           "width": 12,
           "pivots": true,
           "joints": [
-            "#E04B3B",
-            "#EFC13B"
+            "#2C3E50",
+            "#1A1A2E"
           ],
-          "shoes": "#2A2018"
+          "shoes": "#1A1A1A"
         },
         "hands": {
           "skin": "#F2C9A0",
-          "fingers": true
-        }
-      }
-    },
-    {
-      "id": "rival",
-      "role": "rival",
-      "pose": "stand",
-      "expression": "neutral",
-      "gaze": "camera",
-      "facing": "left",
-      "position": [
-        4.6,
-        -0.85
-      ],
-      "scale": 0.72,
-      "idle": {
-        "bob": 0.018,
-        "phase": 1.7
-      },
-      "details": {
-        "head": {
-          "skin": "#E8C49C",
-          "outline": "#3B2C1E",
-          "ears": true
-        },
-        "hair": {
-          "side_part": true,
-          "color": "#3B2C1E"
-        },
-        "glasses": null,
-        "face": {
-          "eyes": true,
-          "eyebrows": true,
-          "nose": "line",
-          "cheeks": "#E8907A",
-          "chin_line": true,
-          "mouth": "neutral"
-        },
-        "wardrobe": {
-          "shirt": "#5C7EA8",
-          "shirt_pattern": "gold/cream dots + diagonal stitch lines",
-          "collar": "#FFF6E8",
-          "mustard_stripe": true,
-          "trousers": "#3B2C1E"
-        },
-        "limbs": {
-          "color": "#3B2C1E",
-          "width": 12,
-          "pivots": true,
-          "joints": [
-            "#5C7EA8",
-            "#EFC13B"
-          ],
-          "shoes": "#2A2018"
-        },
-        "hands": {
-          "skin": "#E8C49C",
           "fingers": true
         }
       }
@@ -240,22 +178,34 @@
   ],
   "props": [
     {
-      "type": "teal_room_wall"
+      "type": "split_screen_divider"
     },
     {
-      "type": "teal_floor"
+      "type": "coin"
     },
     {
-      "type": "room_corner_line"
+      "type": "blackboard"
     },
     {
-      "type": "hanging_lamp"
+      "type": "chalk"
     },
     {
-      "type": "paper_sheets_on_floor"
+      "type": "character_silhouette"
     },
     {
-      "type": "paper_texture"
+      "type": "symbol_handshake"
+    },
+    {
+      "type": "symbol_star"
+    },
+    {
+      "type": "symbol_rocket"
+    },
+    {
+      "type": "speaker"
+    },
+    {
+      "type": "microphone"
     },
     {
       "type": "glow"
@@ -264,7 +214,7 @@
       "type": "board"
     },
     {
-      "type": "money"
+      "type": "crown"
     }
   ],
   "state": {
