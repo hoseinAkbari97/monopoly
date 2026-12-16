@@ -105,7 +105,23 @@
       "opacity": 0.1
     }
   },
-  "characters": [],
+  "characters": [
+    {
+      "id": "observer",
+      "role": "protagonist",
+      "pose": "sit",
+      "expression": "happy",
+      "position": [
+        0,
+        -0.5
+      ],
+      "scale": 1.08,
+      "details": {
+        "crown": true,
+        "sunglasses": false
+      }
+    }
+  ],
   "props": [
     "teal_room_wall",
     "teal_floor",
