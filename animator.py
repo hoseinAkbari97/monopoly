@@ -77,6 +77,8 @@ def group_beats(seconds):
             key = "BLACKBOARD"
         elif 38 <= n <= 49:
             key = "GAMEBOARD"
+        elif 50 <= n <= 58:
+            key = "RIVALPATH"
         else:
             key = s["beat"]["id"]
         if groups and groups[-1]["id"] == key:
@@ -2357,6 +2359,202 @@ def make_game_scene(seconds, tracker, cfg):
     return g
 
 
+# ---- RIVAL PATH scene: seconds 50-58, "what about your rival?" ----
+# Three phases driven by t = tracker value (0..9, one unit per second):
+#   0.0-2.4  the rival stands alone in a spotlight, a "?" pops above him
+#   2.3-5.4  starting line: YOU near GO with 5 bills, RIVAL far from GO with 1 bill
+#   5.3-9.0  two paths to one trophy: YOUR path has 3 steps and is short,
+#            RIVAL's path has 10 steps, winds and is much longer
+
+def make_rivalpath_scene(seconds, tracker, cfg):
+    g = VGroup()
+    you_blue = PLAYER_BLUE
+    riv_coral = RIVAL_CORAL
+
+    def _w(t, a, b):
+        if t <= a:
+            return 0.0
+        if t >= b:
+            return 1.0
+        return ease((t - a) / (b - a))
+
+    def _win(t, a, b, edge=0.30):
+        if t <= a or t >= b:
+            return 0.0
+        if t < a + edge:
+            return ease((t - a) / edge)
+        if t > b - edge:
+            return 1.0 - ease((t - (b - edge)) / edge)
+        return 1.0
+
+    def _over(t, a, b):
+        u = _w(t, a, b)
+        return 1.0 + 2.70158 * (u - 1) ** 3 + 1.70158 * (u - 1) ** 2
+
+    # ================= phase 1: rival alone in a spotlight =================
+    p1 = VGroup()
+    dim = Rectangle(width=16.4, height=9.4, fill_color="#164046",
+                    fill_opacity=0.62, stroke_width=0)
+    cone = Polygon([-0.50, 3.75, 0], [0.50, 3.75, 0],
+                   [2.70, -2.80, 0], [-2.70, -2.80, 0],
+                   fill_color="#FFF2B0", fill_opacity=0.22, stroke_width=0)
+    floor_glow = Ellipse(width=4.8, height=0.55, fill_color="#FFF6DA",
+                         fill_opacity=0.5, stroke_width=0).move_to([0, -2.72, 0])
+    rival = make_rival("surprised", scale=0.85).move_to([0, -0.72, 0])
+    q_base = Circle(radius=0.55, fill_color="#FFF6E8", fill_opacity=1,
+                    stroke_color=DARK, stroke_width=3)
+    q_mark = Text("?", font_size=62, color=CORAL, weight=BOLD).move_to(q_base)
+    qb = VGroup(q_base, q_mark).move_to([1.55, 1.55, 0])
+    qb_c = qb.get_center().copy()
+    qb_w = qb.width
+    head_plate = RoundedRectangle(corner_radius=0.16, width=3.6, height=0.72,
+                                  fill_color=CORAL, fill_opacity=1,
+                                  stroke_color=DARK, stroke_width=3).move_to([0, 3.05, 0])
+    head_lbl = VGroup(head_plate, Text("YOUR RIVAL", font_size=36, color=WHITE,
+                                       weight=BOLD).move_to(head_plate))
+    p1.add(dim, cone, floor_glow, rival, qb, head_lbl)
+    g.add(p1)
+
+    # ================= phase 2: the starting line =================
+    p2 = VGroup()
+    table2 = Rectangle(width=16.4, height=9.4, fill_color="#F2E7D2",
+                       fill_opacity=1, stroke_width=0)
+    title2 = Text("THE STARTING LINE", font_size=32, color=DARK,
+                  weight=BOLD).move_to([0, 3.15, 0])
+    p2.add(table2, title2)
+    tok2_parts = []
+    bill_groups = []
+
+    def _panel(cx, color, dark_col, head_txt, token_tile, money_n, bills_txt):
+        grp = VGroup()
+        card = RoundedRectangle(corner_radius=0.14, width=6.0, height=4.4,
+                                fill_color="#FFF9EF", fill_opacity=1,
+                                stroke_color=color, stroke_width=4).move_to([cx, 0.10, 0])
+        head = RoundedRectangle(corner_radius=0.10, width=5.7, height=0.52,
+                                fill_color=color, fill_opacity=1,
+                                stroke_color=DARK, stroke_width=1.5).move_to([cx, 1.98, 0])
+        ht = Text(head_txt, font_size=24, color=WHITE, weight=BOLD).move_to([cx, 1.98, 0])
+        grp.add(card, head, ht)
+        tile_xs = [cx - 2.16 + i * 1.08 for i in range(5)]
+        for i, tx in enumerate(tile_xs):
+            last = (i == 4)
+            sq = Square(side_length=0.72,
+                        fill_color="#FBE3DD" if last else "#FBF5E8",
+                        fill_opacity=1, stroke_color=DARK,
+                        stroke_width=1.5).move_to([tx, 0.42, 0])
+            grp.add(sq)
+            if last:
+                grp.add(Text("GO", font_size=20, color=CORAL,
+                             weight=BOLD).move_to([tx, 0.42, 0]))
+            else:
+                grp.add(Circle(radius=0.06, fill_color=DARK, fill_opacity=0.22,
+                               stroke_width=0).move_to([tx, 0.42, 0]))
+        txy = tile_xs[token_tile]
+        tok = make_token(color).scale(1.25).move_to([txy, 0.56, 0])
+        grp.add(tok)
+        tok2_parts.append((tok, np.array([txy, 0.56, 0.0])))
+        bills = make_money(money_n, 1.2).move_to([cx - 1.55, -1.55, 0])
+        grp.add(bills)
+        bill_groups.append(bills)
+        grp.add(Text(bills_txt, font_size=24, color=dark_col,
+                     weight=BOLD).move_to([cx + 0.75, -1.25, 0]))
+        return grp
+
+    panel_you = _panel(-3.55, you_blue, you_blue, "YOU  ·  BLUE", 3, 5, "5 BILLS")
+    panel_riv = _panel(3.55, riv_coral, "#B23A1E", "RIVAL  ·  RED", 0, 1, "1 BILL")
+    tag_you = Text("NEAR GO", font_size=24, color=you_blue,
+                   weight=BOLD).move_to([-3.55, 1.25, 0])
+    tag_riv = Text("FAR FROM GO", font_size=24, color="#B23A1E",
+                   weight=BOLD).move_to([3.55, 1.25, 0])
+    vs_c = Circle(radius=0.42, fill_color=MUSTARD, fill_opacity=1,
+                  stroke_color=DARK, stroke_width=2.5).move_to([0, 0.2, 0])
+    vs_t = Text("VS", font_size=24, color=DARK, weight=BOLD).move_to(vs_c)
+    p2.add(panel_you, panel_riv, tag_you, tag_riv, vs_c, vs_t)
+    g.add(p2)
+
+    # ================= phase 3: two paths, one trophy =================
+    p3 = VGroup()
+    table3 = Rectangle(width=16.4, height=9.4, fill_color="#F2E7D2",
+                       fill_opacity=1, stroke_width=0)
+    trophy3 = make_trophy()
+    trophy3.scale_to_fit_width(0.95)
+    trophy3.move_to([0, 2.72, 0])
+    vic_lbl = Text("VICTORY", font_size=22, color=DARK,
+                   weight=BOLD).move_to([0, 3.42, 0])
+    p3.add(table3, trophy3, vic_lbl)
+
+    you_curve = VMobject().set_points_smoothly([
+        [-5.50, -2.35, 0], [-4.15, -1.25, 0],
+        [-2.85, -0.10, 0], [-0.85, 1.95, 0]])
+    riv_curve = VMobject().set_points_smoothly([
+        [5.40, -2.35, 0], [3.10, -2.50, 0], [1.30, -1.70, 0],
+        [2.30, -0.70, 0], [4.70, -0.20, 0], [4.10, 0.75, 0],
+        [2.00, 1.00, 0], [1.20, 1.70, 0], [0.50, 2.25, 0]])
+    you_line = DashedVMobject(you_curve.copy(), num_dashes=16,
+                              dashed_ratio=0.55, color=you_blue, stroke_width=5)
+    riv_line = DashedVMobject(riv_curve.copy(), num_dashes=52,
+                              dashed_ratio=0.55, color=riv_coral, stroke_width=5)
+    p3.add(you_line, riv_line)
+    # step markers: 4 tiles on your path (3 moves), 11 tiles on rival's (10 moves)
+    for pr in (0.02, 0.34, 0.66, 0.97):
+        pt = you_curve.point_from_proportion(pr)
+        p3.add(Square(side_length=0.26, fill_color="#FFF9EF", fill_opacity=1,
+                      stroke_color=you_blue, stroke_width=2.2).move_to(pt))
+    for k in range(11):
+        pr = 0.02 + 0.95 * k / 10.0
+        pt = riv_curve.point_from_proportion(pr)
+        p3.add(Square(side_length=0.26, fill_color="#FFF9EF", fill_opacity=1,
+                      stroke_color=riv_coral, stroke_width=2.2).move_to(pt))
+    you_tok = make_token(you_blue).scale(1.35)
+    riv_tok = make_token(riv_coral).scale(1.35)
+    p3.add(you_tok, riv_tok)
+    lbl_steps_you = Text("3 STEPS", font_size=28, color=you_blue,
+                         weight=BOLD).move_to([-5.55, 0.80, 0])
+    lbl_steps_riv = Text("10 STEPS", font_size=28, color="#B23A1E",
+                         weight=BOLD).move_to([5.45, 1.25, 0])
+    p3.add(lbl_steps_you, lbl_steps_riv)
+    g.add(p3)
+
+    st = {"q_scale": 1.0}
+
+    def scene_upd(m):
+        t = float(tracker.get_value())
+        # ---- phase 1 ----
+        v1 = _win(t, -0.15, 2.42, 0.30)
+        p1.set_opacity(v1)
+        if v1 > 0:
+            rival.move_to([0, -0.72 + 0.02 * math.sin(t * 2 * math.pi), 0])
+            bob = 0.05 * math.sin(t * 2 * math.pi * 1.2)
+            pop = _over(t, 0.35, 0.85)
+            qb.scale_to_fit_width(max(0.05, qb_w * min(1.12, pop)))
+            qb.move_to(qb_c + UP * bob)
+        # ---- phase 2 ----
+        v2 = _win(t, 2.32, 5.42, 0.30)
+        p2.set_opacity(v2)
+        if v2 > 0:
+            for i, (tok, base) in enumerate(tok2_parts):
+                hop = 0.04 * abs(math.sin(math.pi * (t * (1.6 if i == 0 else 0.7) + i * 0.3)))
+                tok.move_to(base + UP * hop)
+            for bills in bill_groups:
+                bills.set_opacity(v2)
+        # ---- phase 3 ----
+        v3 = _win(t, 5.32, 9.60, 0.30)
+        p3.set_opacity(v3)
+        if v3 > 0:
+            ty = ease(min(1.0, max(0.0, (t - 5.65) / 1.25)))
+            py = 0.02 + 0.95 * ty
+            you_tok.move_to(you_curve.point_from_proportion(py) + UP * 0.16)
+            tr = 0.44 * ease(min(1.0, max(0.0, (t - 5.85) / 3.2)))
+            pr = 0.02 + 0.95 * tr
+            hop = 0.05 * abs(math.sin(math.pi * (t * 2.2))) if t < 9.2 else 0.0
+            riv_tok.move_to(riv_curve.point_from_proportion(pr) + UP * (0.16 + hop))
+            tw = 0.5 + 0.5 * math.sin(t * 5.0)
+            trophy3.set_opacity(v3 * (0.88 + 0.12 * tw))
+
+    g.add_updater(scene_upd)
+    return g
+
+
 def build_beat(seconds, tracker, cfg):
     style = cfg["style"]
     font = style.get("font", "DejaVu Sans")
@@ -2375,6 +2573,8 @@ def build_beat(seconds, tracker, cfg):
         return make_blackboard_scene(seconds, tracker, cfg)
     if _nums and min(_nums) >= 38 and max(_nums) <= 49:
         return make_game_scene(seconds, tracker, cfg)
+    if _nums and min(_nums) >= 50 and max(_nums) <= 58:
+        return make_rivalpath_scene(seconds, tracker, cfg)
     chars = _chars_from(seconds)
     st0 = seconds[0].get("state", {})
 
