@@ -83,6 +83,10 @@ def group_beats(seconds):
             key = "WINPRESS"
         elif 67 <= n <= 77:
             key = "CHANCESKILL"
+        elif 78 <= n <= 85:
+            key = "SELFMADE"
+        elif 86 <= n <= 94:
+            key = "BERKELEY"
         else:
             key = s["beat"]["id"]
         if groups and groups[-1]["id"] == key:
@@ -3919,6 +3923,838 @@ def make_chance_vs_skill_scene(seconds, tracker, cfg):
     return g
 
 
+# ---- SELFMADE scene: seconds 78-85, self-made speaker (option A) ----
+# Full-screen version of concept A:
+#   Motivational speaker on a cream wall. Three ability badges pop on a rail,
+#   then fly to an arc above his head. A teal ghost mirror shows hidden help
+#   (money + 2X, two dice). He turns his head, and the ghost fades.
+
+def _selfmade_rig(ch, S, target):
+    lc = ch.get_center().copy()
+    piv_l_rel = ch._piv_l - lc
+    piv_r_rel = ch._piv_r - lc
+    mouth_rel = ch._mouth.get_center().copy() - lc
+    teeth_rel = ch._teeth.get_center().copy() - lc
+    ch.move_to(target)
+    c0 = ch.get_center().copy()
+    neck = c0 + mouth_rel - np.array([0.0, 0.28 * S, 0.0])
+    return {"char": ch, "c0": c0, "S": S,
+            "piv_l": c0 + piv_l_rel, "piv_r": c0 + piv_r_rel,
+            "mouth": c0 + mouth_rel, "teeth": c0 + teeth_rel, "neck": neck}
+
+
+def make_selfmade_scene(seconds, tracker, cfg):
+    g = VGroup()
+
+    def _w(t, a, b):
+        if t <= a:
+            return 0.0
+        if t >= b:
+            return 1.0
+        return ease((t - a) / (b - a))
+
+    def _win(t, a, b, edge=0.30):
+        if t <= a or t >= b:
+            return 0.0
+        if t < a + edge:
+            return ease((t - a) / edge)
+        if t > b - edge:
+            return 1.0 - ease((t - (b - edge)) / edge)
+        return 1.0
+
+    def _over(t, a, b):
+        u = _w(t, a, b)
+        return 1.0 + 2.70158 * (u - 1) ** 3 + 1.70158 * (u - 1) ** 2
+
+    def _seg(t, a, b, va, vb):
+        if t <= a:
+            return va
+        if t >= b:
+            return vb
+        return va + (vb - va) * ease((t - a) / (b - a))
+
+    # ---------- background: cream wall + floor ----------
+    g.add(Rectangle(width=14.6, height=8.3, fill_color="#EDE0C6", fill_opacity=1,
+                    stroke_width=0).move_to([0, 0, 0]))
+    for i in range(15):
+        lx = -6.3 + i * 0.90
+        g.add(Line([lx, -2.78, 0], [lx, 4.05, 0], color=DARK,
+                   stroke_width=1, stroke_opacity=0.05))
+    g.add(Rectangle(width=14.6, height=1.35, fill_color="#E2D1B2", fill_opacity=1,
+                    stroke_width=0).move_to([0, -3.46, 0]))
+    g.add(Rectangle(width=14.6, height=0.12, fill_color="#D8C8AC", fill_opacity=1,
+                    stroke_width=0).move_to([0, -2.80, 0]))
+
+    # ---------- ghost mirror with hidden help (right) ----------
+    mir_c = np.array([3.55, 0.14, 0.0])
+    g.add(Ellipse(width=2.86, height=0.26, fill_color=DARK, fill_opacity=0.12,
+                  stroke_width=0).move_to([3.55, -2.66, 0]))
+    mir_frame = RoundedRectangle(corner_radius=0.22, width=2.62, height=5.70,
+                                 fill_color="#1E505A", fill_opacity=0.95,
+                                 stroke_color="#0C2C33", stroke_width=4).move_to(mir_c)
+    mir_inner = Ellipse(width=2.0, height=3.65, fill_color="#FFF2B0",
+                        fill_opacity=0.12, stroke_width=0).move_to(mir_c)
+    mir_edge = RoundedRectangle(corner_radius=0.18, width=2.38, height=5.46,
+                                fill_opacity=0, stroke_color="#FFF2B0",
+                                stroke_width=2, stroke_opacity=0.45).move_to(mir_c)
+    g.add(mir_frame, mir_inner, mir_edge)
+
+    mny = make_money(5, 0.82)
+    mny.move_to([0, 0, 0])
+    b2x = make_2x().scale(0.78).move_to([0, 0.62, 0])
+    gm_money = VGroup(mny, b2x)
+    gm_money.set_width(1.28)
+    gm_money.move_to([3.53, 0.82, 0])
+    gm_die1 = make_die(5, 0.74).rotate(-8 * DEGREES).move_to([3.05, -0.90, 0])
+    gm_die2 = make_die(2, 0.74).rotate(10 * DEGREES).move_to([4.08, -0.68, 0])
+    g.add(gm_money, gm_die1, gm_die2)
+
+    # ---------- speaker ----------
+    S = 0.94
+    char = _make_motivator("happy", S)
+    rig = _selfmade_rig(char, S, np.array([-2.90, -0.34, 0.0]))
+    g.add(char)
+
+    # ---------- ability badges: rail on the left, then arc above his head ----------
+    badges = []
+    badge_defs = [
+        (_sym_badge(TEAL, _icon_decisions()), np.array([-6.05, 2.62, 0.0]),
+         np.array([-4.25, 2.22, 0.0]), 0.75),
+        (_sym_badge(MUSTARD, _icon_strategy()), np.array([-6.05, 1.62, 0.0]),
+         np.array([-2.90, 2.56, 0.0]), 1.55),
+        (_sym_badge(CORAL, _icon_skill()), np.array([-6.05, 0.62, 0.0]),
+         np.array([-1.55, 2.22, 0.0]), 2.35),
+    ]
+    for grp, p_from, p_to, a_t in badge_defs:
+        grp.set_width(0.98)
+        grp.move_to(p_from)
+        g.add(grp)
+        badges.append({"grp": grp, "from": p_from, "to": p_to, "a_t": a_t,
+                       "w0": grp.width, "w": grp.width})
+
+    # ================= animation =================
+    state = {"bob": 0.0, "al": 0.0, "ar": 0.0, "head": 0.0}
+
+    def _pop_items(items, t):
+        for it in items:
+            grp, pos, a_t, w0 = it["grp"], it["pos"], it["a_t"], it["w0"]
+            if t <= a_t:
+                grp.set_opacity(0.0)
+                grp.move_to(pos)
+                continue
+            pop = max(0.03, min(1.20, _over(t, a_t, a_t + 0.40)))
+            fade = it["fade"](t) if it["fade"] is not None else 1.0
+            grp.set_opacity(_w(t, a_t, a_t + 0.12) * fade)
+            want = w0 * pop
+            if abs(want - it["w"]) > 1e-6:
+                grp.scale(want / max(1e-6, it["w"]))
+                it["w"] = grp.width
+            grp.move_to(pos)
+
+    def _apply_rig(rig, st, t, al, ar, talk_env, head_ang=0.0, phase=0.0):
+        bob = 0.022 * math.sin(t * 2.2 + phase)
+        rig["char"].shift(UP * (bob - st["bob"]))
+        st["bob"] = bob
+        S_ = rig["S"]
+        flutter = 0.5 + 0.5 * math.sin(t * 19.0 + phase)
+        mh = 0.115 * S_ * max(0.16, talk_env * (0.20 + 0.85 * flutter))
+        rig["char"]._mouth.scale_to_fit_height(max(0.012, mh))
+        rig["char"]._mouth.move_to(rig["mouth"] + UP * bob)
+        rig["char"]._teeth.set_opacity(0.85 * talk_env * (0.4 + 0.6 * flutter))
+        rig["char"]._teeth.move_to(rig["teeth"] + UP * bob)
+        al += 3.5 * math.sin(t * 7.3 + phase) * talk_env
+        ar += 3.5 * math.sin(t * 7.3 + 1.1 + phase) * talk_env
+        d_al = al - st["al"]
+        if abs(d_al) > 1e-9:
+            rig["char"]._arm_l_group.rotate(d_al * DEGREES, about_point=rig["piv_l"] + UP * bob)
+            st["al"] = al
+        d_ar = ar - st["ar"]
+        if abs(d_ar) > 1e-9:
+            rig["char"]._arm_r_group.rotate(d_ar * DEGREES, about_point=rig["piv_r"] + UP * bob)
+            st["ar"] = ar
+        if "head" in st:
+            d_h = head_ang - st["head"]
+            if abs(d_h) > 1e-9:
+                rig["char"]._head_group.rotate(d_h * DEGREES, about_point=rig["neck"] + UP * bob)
+                st["head"] = head_ang
+
+    ghost_fade = lambda t: 1.0 - _w(t, 6.78, 7.22)
+    items = [
+        {"grp": gm_money, "pos": np.array([3.53, 0.82, 0.0]), "a_t": 4.35,
+         "w0": gm_money.width, "w": gm_money.width, "fade": ghost_fade},
+        {"grp": gm_die1, "pos": np.array([3.05, -0.90, 0.0]), "a_t": 5.25,
+         "w0": gm_die1.width, "w": gm_die1.width, "fade": ghost_fade},
+        {"grp": gm_die2, "pos": np.array([4.08, -0.68, 0.0]), "a_t": 5.80,
+         "w0": gm_die2.width, "w": gm_die2.width, "fade": ghost_fade},
+    ]
+
+    def scene_upd(m):
+        t = float(tracker.get_value())  # 0..8
+        talk_env = 1.0 - 0.8 * _win(t, 7.55, 7.95, 0.12)
+
+        # ghost mirror + hidden help
+        ghost_on = _w(t, 4.15, 4.55) * (1.0 - 0.85 * _w(t, 6.78, 7.22))
+        mir_inner.set_opacity(0.12 * ghost_on)
+        mir_edge.set_stroke(opacity=0.45 * (0.35 + 0.65 * ghost_on))
+        _pop_items(items, t)
+
+        # badges: appear on rail, then fly above his head
+        for it in badges:
+            grp, p_from, p_to, a_t = it["grp"], it["from"], it["to"], it["a_t"]
+            if t <= a_t:
+                grp.set_opacity(0.0)
+                grp.move_to(p_from)
+                continue
+            fly = _w(t, a_t + 0.85, a_t + 1.40)
+            pos = p_from + (p_to - p_from) * fly + UP * (0.16 * math.sin(fly * math.pi))
+            pop = max(0.03, min(1.20, _over(t, a_t, a_t + 0.38)))
+            want = it["w0"] * pop * (1.0 - 0.34 * fly)
+            if abs(want - it["w"]) > 1e-6:
+                grp.scale(want / max(1e-6, it["w"]))
+                it["w"] = grp.width
+            grp.set_opacity(_w(t, a_t, a_t + 0.12))
+            grp.move_to(pos + UP * (0.03 * math.sin(t * 2.6 + a_t)))
+
+        al = 0.0
+        al = _seg(t, 0.30, 0.70, al, -32.0)
+        al = _seg(t, 1.20, 1.60, al, -12.0)
+        al = _seg(t, 2.00, 2.40, al, -30.0)
+        al = _seg(t, 3.40, 3.80, al, -10.0)
+        al = _seg(t, 4.40, 4.80, al, -38.0)
+        al = _seg(t, 6.20, 6.60, al, -22.0)
+        al = _seg(t, 7.40, 7.80, al, -12.0)
+        ar = 0.0
+        ar = _seg(t, 0.40, 0.80, ar, 22.0)
+        ar = _seg(t, 1.20, 1.60, ar, 8.0)
+        ar = _seg(t, 2.00, 2.40, ar, 26.0)
+        ar = _seg(t, 3.60, 4.10, ar, -50.0)
+        ar = _seg(t, 4.80, 5.20, ar, 10.0)
+        ar = _seg(t, 6.30, 6.70, ar, 20.0)
+        ar = _seg(t, 7.50, 7.90, ar, 14.0)
+        head = 0.0
+        head = _seg(t, 6.30, 6.75, head, -16.0)
+        head = _seg(t, 7.45, 7.85, head, 0.0)
+        _apply_rig(rig, state, t, al, ar, talk_env, head_ang=head, phase=0.0)
+
+    g.add_updater(scene_upd)
+    return g
+
+# ---- BERKELEY scene: seconds 86-94, UC Berkeley researchers run an experiment ----
+# Campus backdrop (Sather Tower + hall with a "UC Berkeley" sign). Three
+# researchers in lab coats stand behind a lab table. A question bubble pops,
+# flies into a Monopoly board on the table, a lightbulb pops, dice drop and
+# a clipboard checklist ticks.
+
+BERKELEY_BLUE = "#24456F"
+BERKELEY_GOLD = "#E8B33F"
+
+
+def _arc_cap(cx, cy, r, a0, a1, color, edge=DARK, sw=2.0, steps=18):
+    pts = []
+    for i in range(steps + 1):
+        th = (a0 + (a1 - a0) * i / steps) * DEGREES
+        pts.append([cx + r * math.cos(th), cy + r * math.sin(th), 0])
+    return Polygon(*pts, fill_color=color, fill_opacity=1,
+                   stroke_color=edge, stroke_width=sw)
+
+
+def _make_scientist(kind=0, scale=1.0):
+    g = VGroup()
+    s = scale
+    sl = 2.4 * s
+    skin = PEACH if kind != 2 else PEACH_2
+    hair_col = "#3B2C1E" if kind != 2 else "#9AA0A6"
+    shirt = [CORAL, TEAL, BLUE][kind % 3]
+    coat = "#F8F4EA"
+    coat_shade = "#E4DCCB"
+    trouser = "#3A4252"
+
+    shadow = Ellipse(width=1.9 * s, height=0.22 * s, fill_color=DARK,
+                     fill_opacity=0.13, stroke_width=0).move_to([0, -2.78 * s, 0])
+    leg_l = Polygon([-0.42 * s, -0.46 * s, 0], [-0.03 * s, -0.46 * s, 0],
+                    [-0.08 * s, -2.44 * s, 0], [-0.34 * s, -2.44 * s, 0],
+                    fill_color=trouser, fill_opacity=1, stroke_color=DARK, stroke_width=sl)
+    leg_r = Polygon([0.03 * s, -0.46 * s, 0], [0.42 * s, -0.46 * s, 0],
+                    [0.34 * s, -2.44 * s, 0], [0.08 * s, -2.44 * s, 0],
+                    fill_color=trouser, fill_opacity=1, stroke_color=DARK, stroke_width=sl)
+    shoe_l = RoundedRectangle(corner_radius=0.07 * s, width=0.54 * s, height=0.24 * s,
+                              fill_color="#26201A", fill_opacity=1, stroke_color=DARK,
+                              stroke_width=2 * s).move_to([-0.27 * s, -2.60 * s, 0])
+    shoe_r = RoundedRectangle(corner_radius=0.07 * s, width=0.54 * s, height=0.24 * s,
+                              fill_color="#26201A", fill_opacity=1, stroke_color=DARK,
+                              stroke_width=2 * s).move_to([0.27 * s, -2.60 * s, 0])
+
+    coat_body = RoundedRectangle(corner_radius=0.14 * s, width=1.18 * s, height=1.64 * s,
+                                 fill_color=coat, fill_opacity=1, stroke_color=DARK,
+                                 stroke_width=sl).move_to([0, 0.24 * s, 0])
+    shirt_v = Polygon([-0.20 * s, 1.02 * s, 0], [0.20 * s, 1.02 * s, 0],
+                      [0, 0.42 * s, 0], fill_color=shirt, fill_opacity=1,
+                      stroke_color=DARK, stroke_width=1.5 * s)
+    lap_l = Polygon([-0.44 * s, 0.99 * s, 0], [-0.13 * s, 0.99 * s, 0],
+                    [0, 0.42 * s, 0], [-0.28 * s, 0.54 * s, 0],
+                    fill_color=coat_shade, fill_opacity=1, stroke_color=DARK,
+                    stroke_width=1.6 * s)
+    lap_r = Polygon([0.13 * s, 0.99 * s, 0], [0.44 * s, 0.99 * s, 0],
+                    [0.28 * s, 0.54 * s, 0], [0, 0.42 * s, 0],
+                    fill_color=coat_shade, fill_opacity=1, stroke_color=DARK,
+                    stroke_width=1.6 * s)
+    collar_l = Polygon([-0.20 * s, 1.02 * s, 0], [-0.03 * s, 1.02 * s, 0],
+                       [-0.10 * s, 0.88 * s, 0],
+                       fill_color="#FFFDF4", fill_opacity=1, stroke_color=DARK,
+                       stroke_width=1.3 * s)
+    collar_r = Polygon([0.03 * s, 1.02 * s, 0], [0.20 * s, 1.02 * s, 0],
+                       [0.10 * s, 0.88 * s, 0],
+                       fill_color="#FFFDF4", fill_opacity=1, stroke_color=DARK,
+                       stroke_width=1.3 * s)
+    buttons = VGroup(*[
+        Circle(radius=0.04 * s, fill_color=coat_shade, fill_opacity=1,
+               stroke_color=DARK, stroke_width=1.2 * s).move_to([0.04 * s, (0.02 - i * 0.28) * s, 0])
+        for i in range(2)])
+    pocket = RoundedRectangle(corner_radius=0.03 * s, width=0.27 * s, height=0.21 * s,
+                              fill_color="#F1EBDC", fill_opacity=1, stroke_color=DARK,
+                              stroke_width=1.4 * s).move_to([0.30 * s, 0.30 * s, 0])
+    pen_a = Line([0.24 * s, 0.30 * s, 0], [0.21 * s, 0.47 * s, 0],
+                 color=CORAL, stroke_width=3.5 * s)
+    pen_b = Line([0.32 * s, 0.30 * s, 0], [0.35 * s, 0.46 * s, 0],
+                 color=BLUE, stroke_width=3.5 * s)
+    badge = RoundedRectangle(corner_radius=0.03 * s, width=0.19 * s, height=0.25 * s,
+                             fill_color="#FFF6E8", fill_opacity=1, stroke_color=DARK,
+                             stroke_width=1.5 * s).move_to([-0.32 * s, 0.56 * s, 0])
+    badge_top = Rectangle(width=0.19 * s, height=0.06 * s, fill_color=MUSTARD,
+                          fill_opacity=1, stroke_width=0).move_to([-0.32 * s, 0.65 * s, 0])
+    neck = Rectangle(width=0.22 * s, height=0.16 * s, fill_color=skin,
+                     fill_opacity=1, stroke_color=DARK,
+                     stroke_width=2 * s).move_to([0, 1.04 * s, 0])
+
+    head = Circle(radius=0.60 * s, fill_color=skin, fill_opacity=1,
+                  stroke_color=DARK, stroke_width=3.2 * s).move_to([0, 1.54 * s, 0])
+    ear_l = Circle(radius=0.13 * s, fill_color=skin, fill_opacity=1,
+                   stroke_color=DARK, stroke_width=2.2 * s).move_to([-0.585 * s, 1.54 * s, 0])
+    ear_r = ear_l.copy().move_to([0.585 * s, 1.54 * s, 0])
+
+    hair_parts = VGroup()
+    if kind == 0:
+        hair_parts.add(Circle(radius=0.27 * s, fill_color=hair_col, fill_opacity=1,
+                              stroke_color=DARK, stroke_width=2 * s).move_to([0, 2.24 * s, 0]))
+        hair_parts.add(_arc_cap(0, 1.56 * s, 0.63 * s, 172, 8, hair_col, sw=2 * s))
+    elif kind == 1:
+        hair_parts.add(_arc_cap(0, 1.56 * s, 0.65 * s, 175, 5, hair_col, sw=2 * s))
+        for hx, hy, hr in ((-0.28, 2.10, 0.16), (0.02, 2.22, 0.17), (0.30, 2.08, 0.15)):
+            hair_parts.add(Circle(radius=hr * s, fill_color=hair_col, fill_opacity=1,
+                                  stroke_color=DARK, stroke_width=2 * s).move_to([hx * s, hy * s, 0]))
+    else:
+        hair_parts.add(Ellipse(width=0.18 * s, height=0.30 * s, fill_color=hair_col,
+                               fill_opacity=1, stroke_color=DARK,
+                               stroke_width=2 * s).move_to([-0.56 * s, 1.64 * s, 0]))
+        hair_parts.add(Ellipse(width=0.18 * s, height=0.30 * s, fill_color=hair_col,
+                               fill_opacity=1, stroke_color=DARK,
+                               stroke_width=2 * s).move_to([0.56 * s, 1.64 * s, 0]))
+
+    eb_l = Line([-0.34 * s, 1.76 * s, 0], [-0.12 * s, 1.80 * s, 0],
+                color=DARK, stroke_width=3.5 * s)
+    eb_r = Line([0.12 * s, 1.80 * s, 0], [0.34 * s, 1.76 * s, 0],
+                color=DARK, stroke_width=3.5 * s)
+    eye_l = Ellipse(width=0.19 * s, height=0.23 * s, fill_color="#FFFDF8", fill_opacity=1,
+                    stroke_color=DARK, stroke_width=1.5 * s).move_to([-0.22 * s, 1.60 * s, 0])
+    eye_r = Ellipse(width=0.19 * s, height=0.23 * s, fill_color="#FFFDF8", fill_opacity=1,
+                    stroke_color=DARK, stroke_width=1.5 * s).move_to([0.22 * s, 1.60 * s, 0])
+    pup_l = Circle(radius=0.05 * s, fill_color=DARK, fill_opacity=1,
+                   stroke_width=0).move_to([-0.21 * s, 1.59 * s, 0])
+    pup_r = Circle(radius=0.05 * s, fill_color=DARK, fill_opacity=1,
+                   stroke_width=0).move_to([0.21 * s, 1.59 * s, 0])
+    glass_parts = VGroup()
+    lenses = []
+    if kind in (0, 2):
+        for gx in (-0.22, 0.22):
+            lens = Circle(radius=0.25 * s, fill_opacity=0, stroke_color=DARK,
+                          stroke_width=3 * s).move_to([gx * s, 1.60 * s, 0])
+            lenses.append(lens)
+            glass_parts.add(lens)
+        glass_parts.add(Line([-0.02 * s, 1.62 * s, 0], [0.02 * s, 1.62 * s, 0],
+                             color=DARK, stroke_width=3 * s))
+        glass_parts.add(Line([-0.46 * s, 1.62 * s, 0], [-0.58 * s, 1.60 * s, 0],
+                             color=DARK, stroke_width=3 * s))
+        glass_parts.add(Line([0.46 * s, 1.62 * s, 0], [0.58 * s, 1.60 * s, 0],
+                             color=DARK, stroke_width=3 * s))
+    nose = Polygon([0, 1.52 * s, 0], [-0.05 * s, 1.42 * s, 0], [0.05 * s, 1.42 * s, 0],
+                   fill_color=skin, fill_opacity=1, stroke_color=DARK,
+                   stroke_width=1.8 * s)
+    mouth = Arc(radius=0.14 * s, start_angle=200 * DEGREES, angle=140 * DEGREES,
+                color=DARK, stroke_width=3.2 * s).move_to([0, 1.27 * s, 0])
+    mustache = VGroup()
+    if kind == 2:
+        mustache.add(Ellipse(width=0.17 * s, height=0.07 * s, fill_color=hair_col,
+                             fill_opacity=1, stroke_color=DARK, stroke_width=1.2 * s).move_to([-0.09 * s, 1.38 * s, 0]))
+        mustache.add(Ellipse(width=0.17 * s, height=0.07 * s, fill_color=hair_col,
+                             fill_opacity=1, stroke_color=DARK, stroke_width=1.2 * s).move_to([0.09 * s, 1.38 * s, 0]))
+
+    head_group = VGroup(head, ear_l, ear_r, hair_parts, eb_l, eb_r, eye_l, eye_r,
+                        pup_l, pup_r, glass_parts, nose, mouth, mustache)
+
+    def sleeve(sh, el, hp):
+        grp = VGroup()
+        grp.add(Line(sh, el, color=DARK, stroke_width=22 * s),
+                Line(el, hp, color=DARK, stroke_width=22 * s))
+        grp.add(Line(sh, el, color=coat, stroke_width=16 * s),
+                Line(el, hp, color=coat, stroke_width=16 * s))
+        d = np.array(hp) - np.array(el)
+        dn = d / (np.linalg.norm(d) + 1e-9)
+        cuff_c = np.array(hp) - dn * 0.17 * s
+        perp = np.array([-dn[1], dn[0], 0.0])
+        grp.add(Line(cuff_c - perp * 0.10 * s, cuff_c + perp * 0.10 * s,
+                     color=coat_shade, stroke_width=5 * s))
+        hand_c = np.array(hp) + dn * 0.05 * s
+        hand = Circle(radius=0.115 * s, fill_color=skin, fill_opacity=1,
+                      stroke_color=DARK, stroke_width=2.2 * s).move_to(hand_c)
+        thumb = Circle(radius=0.055 * s, fill_color=skin, fill_opacity=1,
+                       stroke_color=DARK, stroke_width=1.8 * s).move_to(
+            hand_c + perp * 0.10 * s + dn * 0.02 * s)
+        grp.add(hand, thumb)
+        grp.add(Circle(radius=0.075 * s, fill_color=coat_shade, fill_opacity=1,
+                       stroke_color=DARK, stroke_width=1.8 * s).move_to(el))
+        return grp
+
+    piv_r = np.array([0.50 * s, 0.80 * s, 0.0])
+    piv_l = np.array([-0.50 * s, 0.80 * s, 0.0])
+    arm_r = sleeve((0.50 * s, 0.80 * s, 0), (0.86 * s, 0.28 * s, 0), (1.06 * s, -0.28 * s, 0))
+    arm_l = sleeve((-0.50 * s, 0.80 * s, 0), (-0.86 * s, 0.28 * s, 0), (-1.06 * s, -0.28 * s, 0))
+    sh_l = Circle(radius=0.09 * s, fill_color=coat_shade, fill_opacity=1,
+                  stroke_color=DARK, stroke_width=1.8 * s).move_to(piv_l)
+    sh_r = Circle(radius=0.09 * s, fill_color=coat_shade, fill_opacity=1,
+                  stroke_color=DARK, stroke_width=1.8 * s).move_to(piv_r)
+
+    g.add(shadow, leg_l, leg_r, shoe_l, shoe_r, coat_body, shirt_v, lap_l, lap_r,
+          collar_l, collar_r, buttons, pocket, pen_a, pen_b, badge, badge_top, neck,
+          head_group, arm_l, arm_r, sh_l, sh_r)
+    g._head_group = head_group
+    g._arm_l_group = arm_l
+    g._arm_r_group = arm_r
+    g._piv_l = piv_l
+    g._piv_r = piv_r
+    g._fade_parts = [(shadow, 0.13)] + [(ln, 0.0) for ln in lenses]
+    return g
+
+
+def make_berkeley_scene(seconds, tracker, cfg):
+    g = VGroup()
+
+    def _w(t, a, b):
+        if t <= a:
+            return 0.0
+        if t >= b:
+            return 1.0
+        return ease((t - a) / (b - a))
+
+    def _over(t, a, b):
+        u = _w(t, a, b)
+        return 1.0 + 2.70158 * (u - 1) ** 3 + 1.70158 * (u - 1) ** 2
+
+    def _seg(t, a, b, va, vb):
+        if t <= a:
+            return va
+        if t >= b:
+            return vb
+        return va + (vb - va) * ease((t - a) / (b - a))
+
+    # ---------- background: cream wall + floor ----------
+    g.add(Rectangle(width=14.6, height=8.3, fill_color="#EFE6D2", fill_opacity=1,
+                    stroke_width=0).move_to([0, 0, 0]))
+    for i in range(15):
+        lx = -6.3 + i * 0.90
+        g.add(Line([lx, -2.78, 0], [lx, 4.05, 0], color=DARK,
+                   stroke_width=1, stroke_opacity=0.045))
+    g.add(Rectangle(width=14.6, height=1.35, fill_color="#DECDAE", fill_opacity=1,
+                    stroke_width=0).move_to([0, -3.46, 0]))
+    g.add(Rectangle(width=14.6, height=0.12, fill_color="#D2C1A2", fill_opacity=1,
+                    stroke_width=0).move_to([0, -2.80, 0]))
+
+    # ---------- campus backdrop: hall (left) + Sather Tower (right) ----------
+    campus = VGroup()
+    hall_cx = -5.35
+    campus.add(Rectangle(width=3.20, height=0.15, fill_color="#D9CCB2", fill_opacity=1,
+                         stroke_color=DARK, stroke_width=2).move_to([hall_cx, -2.725, 0]))
+    campus.add(Rectangle(width=2.92, height=0.14, fill_color="#E4D8C0", fill_opacity=1,
+                         stroke_color=DARK, stroke_width=2).move_to([hall_cx, -2.585, 0]))
+    campus.add(Rectangle(width=2.70, height=1.52, fill_color="#EDE3CC", fill_opacity=1,
+                         stroke_color=DARK, stroke_width=2.5).move_to([hall_cx, -1.75, 0]))
+    campus.add(Rectangle(width=0.44, height=0.88, fill_color=BERKELEY_BLUE, fill_opacity=1,
+                         stroke_color=DARK, stroke_width=1.8).move_to([hall_cx, -1.93, 0]))
+    for off in (-0.99, -0.33, 0.33, 0.99):
+        campus.add(Rectangle(width=0.20, height=1.28, fill_color="#F6EFDD", fill_opacity=1,
+                             stroke_color=DARK, stroke_width=1.8).move_to([hall_cx + off, -1.73, 0]))
+        campus.add(Rectangle(width=0.30, height=0.10, fill_color="#EFE6D2", fill_opacity=1,
+                             stroke_color=DARK, stroke_width=1.6).move_to([hall_cx + off, -1.06, 0]))
+        campus.add(Rectangle(width=0.30, height=0.09, fill_color="#EFE6D2", fill_opacity=1,
+                             stroke_color=DARK, stroke_width=1.6).move_to([hall_cx + off, -2.40, 0]))
+    campus.add(Rectangle(width=2.94, height=0.20, fill_color="#D8C8A8", fill_opacity=1,
+                         stroke_color=DARK, stroke_width=2).move_to([hall_cx, -0.91, 0]))
+    campus.add(Polygon([hall_cx - 1.54, -0.81, 0], [hall_cx + 1.54, -0.81, 0],
+                       [hall_cx, -0.02, 0], fill_color="#E8DCC3", fill_opacity=1,
+                       stroke_color=DARK, stroke_width=2.5))
+    campus.add(Circle(radius=0.11, fill_color=BERKELEY_GOLD, fill_opacity=1,
+                      stroke_color=DARK, stroke_width=1.5).move_to([hall_cx, -0.52, 0]))
+
+    tx = 5.20
+    campus.add(Rectangle(width=1.50, height=0.22, fill_color="#E4D8C0", fill_opacity=1,
+                         stroke_color=DARK, stroke_width=2.5).move_to([tx, -2.67, 0]))
+    campus.add(Polygon([tx - 0.62, -2.56, 0], [tx + 0.62, -2.56, 0],
+                       [tx + 0.52, -0.35, 0], [tx - 0.52, -0.35, 0],
+                       fill_color=BERKELEY_BLUE, fill_opacity=1, stroke_color=DARK, stroke_width=2.5))
+    campus.add(Polygon([tx - 0.48, -0.35, 0], [tx + 0.48, -0.35, 0],
+                       [tx + 0.42, 1.48, 0], [tx - 0.42, 1.48, 0],
+                       fill_color="#2C5182", fill_opacity=1, stroke_color=DARK, stroke_width=2.5))
+    for wy in (-2.12, -1.52):
+        for wx in (-0.22, 0.22):
+            campus.add(RoundedRectangle(corner_radius=0.05, width=0.15, height=0.30,
+                                        fill_color="#F6EFDD", fill_opacity=1, stroke_color=DARK,
+                                        stroke_width=1.2).move_to([tx + wx, wy, 0]))
+    campus.add(Circle(radius=0.30, fill_color="#F6EFDD", fill_opacity=1,
+                      stroke_color=DARK, stroke_width=2.5).move_to([tx, 0.72, 0]))
+    campus.add(Line([tx, 0.72, 0], [tx, 0.92, 0], color=DARK, stroke_width=3))
+    campus.add(Line([tx, 0.72, 0], [tx + 0.15, 0.66, 0], color=DARK, stroke_width=3))
+    campus.add(Rectangle(width=1.12, height=0.14, fill_color="#D8C8A8", fill_opacity=1,
+                         stroke_color=DARK, stroke_width=2).move_to([tx, 1.54, 0]))
+    campus.add(Rectangle(width=0.92, height=0.56, fill_color=BERKELEY_BLUE, fill_opacity=1,
+                         stroke_color=DARK, stroke_width=2.5).move_to([tx, 1.89, 0]))
+    for wx in (-0.26, 0.0, 0.26):
+        campus.add(RoundedRectangle(corner_radius=0.08, width=0.17, height=0.36,
+                                    fill_color="#F6EFDD", fill_opacity=1, stroke_color=DARK,
+                                    stroke_width=1.4).move_to([tx + wx, 1.89, 0]))
+    campus.add(Rectangle(width=1.08, height=0.12, fill_color="#D8C8A8", fill_opacity=1,
+                         stroke_color=DARK, stroke_width=2).move_to([tx, 2.23, 0]))
+    campus.add(Polygon([tx - 0.42, 2.29, 0], [tx + 0.42, 2.29, 0], [tx, 3.25, 0],
+                       fill_color=BERKELEY_GOLD, fill_opacity=1, stroke_color=DARK, stroke_width=2.5))
+    campus.add(Circle(radius=0.07, fill_color=BERKELEY_GOLD, fill_opacity=1,
+                      stroke_color=DARK, stroke_width=1.5).move_to([tx, 3.32, 0]))
+    for trx, trs in ((3.42, 1.0), (6.42, 0.9)):
+        campus.add(Rectangle(width=0.14 * trs, height=0.48 * trs, fill_color="#8A5A33",
+                             fill_opacity=1, stroke_color=DARK, stroke_width=2).move_to(
+            [trx, -2.78 + 0.24 * trs, 0]))
+        campus.add(Circle(radius=0.38 * trs, fill_color="#7FA07A", fill_opacity=1,
+                          stroke_color=DARK, stroke_width=2).move_to([trx, -2.78 + 0.86 * trs, 0]))
+        campus.add(Circle(radius=0.28 * trs, fill_color="#7FA07A", fill_opacity=1,
+                          stroke_color=DARK, stroke_width=2).move_to([trx - 0.26 * trs, -2.78 + 0.68 * trs, 0]))
+        campus.add(Circle(radius=0.26 * trs, fill_color="#7FA07A", fill_opacity=1,
+                          stroke_color=DARK, stroke_width=2).move_to([trx + 0.26 * trs, -2.78 + 0.66 * trs, 0]))
+
+    sign_grp = VGroup()
+    sign_grp.add(RoundedRectangle(corner_radius=0.12, width=3.0, height=0.62,
+                                  fill_color=BERKELEY_GOLD, fill_opacity=1,
+                                  stroke_color=DARK, stroke_width=3).move_to([hall_cx, 0.60, 0]))
+    sign_grp.add(Text("UC Berkeley", font_size=26, color=DARK, weight=BOLD).move_to([hall_cx, 0.60, 0]))
+    sign_w0 = sign_grp.width
+    sign_pos = np.array([hall_cx, 0.60, 0.0])
+    g.add(campus, sign_grp)
+
+    # ---------- three researchers behind the table ----------
+    S = 0.78
+    scis = []
+    for kind, sx, a_t, phase in ((0, -2.95, 1.50, 0.4),
+                                 (1, -0.45, 1.75, 1.9),
+                                 (2, 2.05, 2.00, 3.1)):
+        ch = _make_scientist(kind, S)
+        lc0 = ch.get_center().copy()
+        piv_l_rel = ch._piv_l - lc0
+        piv_r_rel = ch._piv_r - lc0
+        hc_rel = ch._head_group.get_center().copy() - lc0
+        ch.move_to([sx, 0.0, 0.0])
+        ch.shift(UP * (-2.86 - ch.get_bottom()[1]))
+        c0 = ch.get_center().copy()
+        rig = {"char": ch, "piv_l": c0 + piv_l_rel, "piv_r": c0 + piv_r_rel,
+               "neck": c0 + hc_rel + DOWN * (0.46 * S),
+               "al": 0.0, "ar": 0.0, "head": 0.0, "bob": 0.0, "rise": 0.0}
+        g.add(ch)
+        scis.append({"kind": kind, "rig": rig, "a_t": a_t, "phase": phase})
+
+    # ---------- lab table ----------
+    table = VGroup()
+    table.add(Rectangle(width=6.9, height=0.42, fill_color="#85582F", fill_opacity=1,
+                        stroke_color=DARK, stroke_width=2.5).move_to([-0.45, -1.97, 0]))
+    table.add(Rectangle(width=0.20, height=0.66, fill_color="#85582F", fill_opacity=1,
+                        stroke_color=DARK, stroke_width=2.5).move_to([-3.45, -2.47, 0]))
+    table.add(Rectangle(width=0.20, height=0.66, fill_color="#85582F", fill_opacity=1,
+                        stroke_color=DARK, stroke_width=2.5).move_to([2.55, -2.47, 0]))
+    table.add(RoundedRectangle(corner_radius=0.08, width=6.8, height=0.28,
+                               fill_color="#A9764A", fill_opacity=1, stroke_color=DARK,
+                               stroke_width=3).move_to([-0.45, -1.66, 0]))
+    table_c0 = table.get_center().copy()
+    g.add(table)
+
+    # ---------- Monopoly board, money, dice ----------
+    board = make_board(0.60)
+    board.move_to([-0.45, -0.66, 0])
+    board_w0 = board.width
+    g.add(board)
+    money_sm = make_money(3, 0.72)
+    money_sm.move_to([-1.22, -1.16, 0])
+    money_w0 = money_sm.width
+    g.add(money_sm)
+    die1 = make_die(5, 0.40).rotate(-8 * DEGREES).move_to([0.16, -1.06, 0])
+    die2 = make_die(2, 0.40).rotate(10 * DEGREES).move_to([0.56, -1.26, 0])
+    die1_pos = np.array([0.16, -1.06, 0.0])
+    die2_pos = np.array([0.56, -1.26, 0.0])
+    g.add(die1, die2)
+
+    # ---------- clipboard with three checklist rows ----------
+    clip = VGroup()
+    clip.add(RoundedRectangle(corner_radius=0.10, width=1.24, height=1.68,
+                              fill_color="#B07A45", fill_opacity=1, stroke_color=DARK,
+                              stroke_width=3))
+    clip.add(Rectangle(width=1.04, height=1.40, fill_color="#FFFDF4", fill_opacity=1,
+                       stroke_color=DARK, stroke_width=1.5).move_to([0, -0.04, 0]))
+    clip.add(RoundedRectangle(corner_radius=0.06, width=0.52, height=0.24,
+                              fill_color="#8A8F96", fill_opacity=1, stroke_color=DARK,
+                              stroke_width=2).move_to([0, 0.80, 0]))
+    clip.add(Circle(radius=0.055, fill_color="#D8DDE0", fill_opacity=1,
+                    stroke_color=DARK, stroke_width=1.5).move_to([0, 0.84, 0]))
+    rows_y = (0.36, -0.08, -0.52)
+    for ry in rows_y:
+        clip.add(Square(side_length=0.18, fill_color="#FFFFFF", fill_opacity=1,
+                        stroke_color=DARK, stroke_width=2).move_to([-0.36, ry, 0]))
+        clip.add(Line([-0.18, ry + 0.045, 0], [0.40, ry + 0.045, 0],
+                      color="#7B7468", stroke_width=5))
+        clip.add(Line([-0.18, ry - 0.045, 0], [0.16, ry - 0.045, 0],
+                      color="#7B7468", stroke_width=5))
+    clip.rotate(-3 * DEGREES)
+    clip_c1 = clip.get_center().copy()
+    clip_base = np.array([-4.82, -0.68, 0.0])
+    clip_shift = clip_base - clip_c1
+    clip.shift(clip_shift)
+    g.add(clip)
+    checks = []
+    check_times = (4.60, 5.50, 6.40)
+    for ry in rows_y:
+        chk = VGroup(
+            Line([-0.42, ry + 0.01, 0], [-0.365, ry - 0.055, 0], color="#2E8B57", stroke_width=6),
+            Line([-0.365, ry - 0.055, 0], [-0.275, ry + 0.08, 0], color="#2E8B57", stroke_width=6),
+        )
+        chk.rotate(-3 * DEGREES)
+        chk.shift(clip_shift)
+        g.add(chk)
+        checks.append(chk)
+    chk_w0 = [c.width for c in checks]
+
+    # ---------- question bubble ----------
+    qb_pos = np.array([-0.25, 2.66, 0.0])
+    qb = VGroup()
+    qb.add(RoundedRectangle(corner_radius=0.52, width=1.44, height=1.08,
+                            fill_color="#FFF6E8", fill_opacity=1, stroke_color=DARK,
+                            stroke_width=3.2).move_to(qb_pos))
+    qb.add(Text("?", font_size=64, color=BERKELEY_BLUE, weight=BOLD).move_to(qb_pos + DOWN * 0.03))
+    q_w0 = qb.width
+    g.add(qb)
+    qtail1 = Circle(radius=0.17, fill_color="#FFF6E8", fill_opacity=1,
+                    stroke_color=DARK, stroke_width=3).move_to([0.15, 1.86, 0])
+    qtail2 = Circle(radius=0.09, fill_color="#FFF6E8", fill_opacity=1,
+                    stroke_color=DARK, stroke_width=2.5).move_to([0.33, 1.58, 0])
+    g.add(qtail1, qtail2)
+
+    # ---------- lightbulb ----------
+    bulb_v, bulb_rays = _make_bulb()
+    bulb_grp = VGroup(bulb_v, bulb_rays)
+    bulb_grp.set_width(0.86)
+    bulb_w0 = bulb_grp.width
+    bulb_pos = np.array([-0.45, 1.70, 0.0])
+    bulb_grp.move_to(bulb_pos)
+    g.add(bulb_grp)
+
+    # ---------- sparkles around the board ----------
+    sparks = VGroup()
+    for i in range(6):
+        st = _star4(r=0.11, color=BERKELEY_GOLD)
+        sparks.add(st)
+    g.add(sparks)
+
+    st_board = {"w": board_w0}
+    st_sign = {"w": sign_w0}
+    st_qb = {"w": q_w0}
+    st_bulb = {"w": bulb_w0}
+    st_money = {"w": money_w0}
+    st_chk = [w for w in chk_w0]
+
+    def _drop_off(t, a, dur=0.52):
+        u = (t - a) / dur
+        if u <= 0:
+            return None
+        if u >= 1:
+            return 0.0
+        if u < 0.72:
+            return 1.35 * (1 - ease(u / 0.72))
+        return 0.17 * math.sin((u - 0.72) / 0.28 * math.pi)
+
+    def scene_upd(m):
+        t = float(tracker.get_value())
+
+        # campus fade in, sign pop
+        campus.set_opacity(_w(t, 0.05, 0.62))
+        sign_grp.set_opacity(_w(t, 0.48, 0.62))
+        if t <= 0.48:
+            sign_grp.move_to(sign_pos)
+        else:
+            pop = max(0.03, min(1.14, _over(t, 0.48, 0.86)))
+            want = sign_w0 * pop
+            if abs(want - st_sign["w"]) > 1e-6:
+                sign_grp.scale(want / max(1e-6, st_sign["w"]))
+                st_sign["w"] = sign_grp.width
+            sign_grp.move_to(sign_pos)
+
+        # researchers
+        for sc in scis:
+            rig = sc["rig"]
+            ch = rig["char"]
+            a_t = sc["a_t"]
+            if t <= a_t:
+                ch.set_opacity(0.0)
+                continue
+            vis = _w(t, a_t, a_t + 0.32)
+            ch.set_opacity(vis)
+            for mob, op in ch._fade_parts:
+                mob.set_fill(opacity=op * vis)
+            rise = -0.30 * (1.0 - _w(t, a_t, a_t + 0.36))
+            if abs(rise - rig["rise"]) > 1e-9:
+                ch.shift(UP * (rise - rig["rise"]))
+                rig["rise"] = rise
+            bob = 0.02 * math.sin(t * 2.1 + sc["phase"])
+            if abs(bob - rig["bob"]) > 1e-9:
+                ch.shift(UP * (bob - rig["bob"]))
+                rig["bob"] = bob
+            if sc["kind"] == 0:
+                al_t = _seg(t, a_t + 0.55, a_t + 1.10, 0.0, -68.0) + 5.0 * math.sin(t * 6.4) * _w(t, a_t + 1.10, a_t + 1.45)
+                ar_t = _seg(t, a_t + 1.35, a_t + 1.85, 0.0, 34.0) + 4.0 * math.sin(t * 5.8 + 1.0) * _w(t, a_t + 1.85, a_t + 2.20)
+            elif sc["kind"] == 1:
+                al_t = _seg(t, a_t + 0.45, a_t + 0.95, 0.0, -26.0)
+                ar_t = _seg(t, a_t + 0.70, a_t + 1.20, 0.0, 72.0) + 6.0 * math.sin(t * 6.6) * _w(t, a_t + 1.20, a_t + 1.55)
+            else:
+                al_t = _seg(t, a_t + 0.60, a_t + 1.10, 0.0, -72.0) + 5.0 * math.sin(t * 6.2 + 1.3) * _w(t, a_t + 1.10, a_t + 1.45)
+                ar_t = _seg(t, a_t + 0.40, a_t + 0.90, 0.0, 10.0)
+            head_t = 3.5 * math.sin(t * 1.7 + sc["phase"]) * _w(t, a_t + 0.40, a_t + 1.00)
+            d_al = al_t - rig["al"]
+            if abs(d_al) > 1e-9:
+                ch._arm_l_group.rotate(d_al * DEGREES,
+                                       about_point=rig["piv_l"] + UP * (rig["bob"] + rig["rise"]))
+                rig["al"] = al_t
+            d_ar = ar_t - rig["ar"]
+            if abs(d_ar) > 1e-9:
+                ch._arm_r_group.rotate(d_ar * DEGREES,
+                                       about_point=rig["piv_r"] + UP * (rig["bob"] + rig["rise"]))
+                rig["ar"] = ar_t
+            d_h = head_t - rig["head"]
+            if abs(d_h) > 1e-9:
+                ch._head_group.rotate(d_h * DEGREES,
+                                      about_point=rig["neck"] + UP * (rig["bob"] + rig["rise"]))
+                rig["head"] = head_t
+
+        # table
+        tu = _w(t, 2.10, 2.62)
+        table.set_opacity(tu)
+        table.move_to(table_c0 + DOWN * 1.15 * (1 - tu))
+
+        # board pop + bump when the question lands
+        bu = _w(t, 2.45, 2.90)
+        if bu <= 0:
+            board.set_opacity(0.0)
+            board.move_to([-0.45, -0.66, 0])
+        else:
+            bump = 0.055 * math.sin((t - 3.52) / 0.46 * math.pi) if 3.52 < t < 3.98 else 0.0
+            pop = max(0.03, min(1.10, _over(t, 2.45, 2.90)))
+            want = board_w0 * pop * (1.0 + bump)
+            if abs(want - st_board["w"]) > 1e-6:
+                board.scale(want / max(1e-6, st_board["w"]))
+                st_board["w"] = board.width
+            board.set_opacity(_w(t, 2.45, 2.60))
+            board.move_to([-0.45, -0.66, 0])
+
+        # money on the board
+        mu = _w(t, 3.72, 4.06)
+        if mu <= 0:
+            money_sm.set_opacity(0.0)
+            money_sm.move_to([-1.22, -1.16, 0])
+        else:
+            pop = max(0.03, min(1.12, _over(t, 3.72, 4.06)))
+            want = money_w0 * pop
+            if abs(want - st_money["w"]) > 1e-6:
+                money_sm.scale(want / max(1e-6, st_money["w"]))
+                st_money["w"] = money_sm.width
+            money_sm.set_opacity(_w(t, 3.72, 3.84))
+            money_sm.move_to([-1.22, -1.16, 0])
+
+        # dice drop
+        for dgrp, dpos, da in ((die1, die1_pos, 3.05), (die2, die2_pos, 3.30)):
+            h = _drop_off(t, da)
+            if h is None:
+                dgrp.set_opacity(0.0)
+                h = 1.35
+            else:
+                dgrp.set_opacity(_w(t, da, da + 0.10))
+            dgrp.move_to(dpos + UP * h)
+
+        # clipboard slide-in + checklist ticks
+        cu = _w(t, 3.78, 4.28)
+        clip.set_opacity(cu)
+        clip.move_to(clip_base + LEFT * 1.0 * (1 - cu) + UP * (0.03 * math.sin(t * 1.7)))
+        for i, chk in enumerate(checks):
+            ta = check_times[i]
+            if t <= ta:
+                chk.set_opacity(0.0)
+            else:
+                pu = max(0.03, min(1.18, _over(t, ta, ta + 0.26)))
+                want = chk_w0[i] * pu
+                if abs(want - st_chk[i]) > 1e-6:
+                    chk.scale(want / max(1e-6, st_chk[i]))
+                    st_chk[i] = chk.width
+                chk.set_opacity(cu * _w(t, ta, ta + 0.08))
+
+        # question bubble: pop, bob, fly into the board
+        if t <= 0.70:
+            qb.set_opacity(0.0)
+            qtail1.set_opacity(0.0)
+            qtail2.set_opacity(0.0)
+            qb.move_to(qb_pos)
+        else:
+            fly = _w(t, 3.15, 3.62)
+            tgt = np.array([-0.45, -0.66, 0.0])
+            cur = qb_pos + (tgt - qb_pos) * fly + UP * (0.04 * math.sin(t * 2.6) * (1 - fly))
+            pop = max(0.03, min(1.18, _over(t, 0.70, 1.12)))
+            want = q_w0 * pop * (1.0 - 0.88 * fly)
+            if abs(want - st_qb["w"]) > 1e-6:
+                qb.scale(want / max(1e-6, st_qb["w"]))
+                st_qb["w"] = qb.width
+            qb.set_opacity(_w(t, 0.70, 0.84) * (1.0 - _w(t, 3.44, 3.66)))
+            qb.move_to(cur)
+            tf = _w(t, 0.70, 0.86) * (1.0 - _w(t, 3.15, 3.30))
+            qtail1.set_opacity(tf)
+            qtail2.set_opacity(tf)
+
+        # lightbulb
+        bul = _w(t, 3.62, 4.02)
+        if bul <= 0:
+            bulb_grp.set_opacity(0.0)
+            bulb_grp.move_to(bulb_pos)
+        else:
+            pop = max(0.03, min(1.16, _over(t, 3.62, 4.02))) * (1.0 + 0.04 * math.sin(t * 4.2))
+            want = bulb_w0 * pop
+            if abs(want - st_bulb["w"]) > 1e-6:
+                bulb_grp.scale(want / max(1e-6, st_bulb["w"]))
+                st_bulb["w"] = bulb_grp.width
+            bulb_grp.set_opacity(_w(t, 3.62, 3.78) * (1.0 - _w(t, 7.25, 7.65)))
+            bulb_grp.move_to(bulb_pos + UP * (0.04 * math.sin(t * 2.8)))
+
+        # sparkles burst around the board
+        su2 = (t - 3.52) / 0.52
+        sp_c = np.array([-0.45, -0.66, 0.0])
+        for i, st in enumerate(sparks):
+            if su2 <= 0 or su2 >= 1:
+                st.set_opacity(0.0)
+                continue
+            ang = (i * 60 + 20) * DEGREES
+            rad = 0.95 + 0.95 * ease(su2)
+            st.move_to(sp_c + np.array([rad * math.cos(ang), rad * math.sin(ang), 0.0]))
+            st.set_opacity(math.sin(su2 * math.pi))
+
+    g.add_updater(scene_upd)
+    return g
+
+
 def build_beat(seconds, tracker, cfg):
     style = cfg["style"]
     font = style.get("font", "DejaVu Sans")
@@ -3943,6 +4779,10 @@ def build_beat(seconds, tracker, cfg):
         return make_winnerpress_scene(seconds, tracker, cfg)
     if _nums and min(_nums) >= 67 and max(_nums) <= 77:
         return make_chance_vs_skill_scene(seconds, tracker, cfg)
+    if _nums and min(_nums) >= 78 and max(_nums) <= 85:
+        return make_selfmade_scene(seconds, tracker, cfg)
+    if _nums and min(_nums) >= 86 and max(_nums) <= 94:
+        return make_berkeley_scene(seconds, tracker, cfg)
     chars = _chars_from(seconds)
     st0 = seconds[0].get("state", {})
 

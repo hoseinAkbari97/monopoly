@@ -331,8 +331,8 @@
   },
   "overlays": [],
   "transition": {
-    "in": "fade",
-    "in_duration": 0.42,
+    "in": "none",
+    "in_duration": 0.0,
     "out": "cut"
   },
   "render": {
