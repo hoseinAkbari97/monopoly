@@ -81,6 +81,8 @@ def group_beats(seconds):
             key = "RIVALPATH"
         elif 59 <= n <= 66:
             key = "WINPRESS"
+        elif 67 <= n <= 77:
+            key = "CHANCESKILL"
         else:
             key = s["beat"]["id"]
         if groups and groups[-1]["id"] == key:
@@ -3090,6 +3092,833 @@ def make_winnerpress_scene(seconds, tracker, cfg):
     return g
 
 
+# ---- CHANCESKILL scene: seconds 67-77, split screen ----
+# Left: a coin flips in the air above a blackboard; chalk writes "CHANCE".
+# Right: the main character in a black suit and sunglasses speaks on a
+# motivational seminar stage. Three symbol badges appear in narration order:
+# smart decisions (bulb + check), right strategies (target + arrow), skills
+# (medal + star), then a trophy for victory.
+
+def _make_motivator(expression="happy", scale=1.0):
+    g = VGroup()
+    s = scale
+    skin = PEACH
+    suit = "#17171F"
+    suit_hi = "#2B2B3C"
+    shirt = "#FFF6E8"
+    tie_col = "#B23A48"
+    sl = 2.5 * s
+
+    shadow = Ellipse(width=2.0 * s, height=0.22 * s, fill_color=DARK,
+                     fill_opacity=0.14, stroke_width=0).move_to([0, -2.80 * s, 0])
+    leg_l = Polygon([-0.44 * s, -0.50 * s, 0], [-0.03 * s, -0.50 * s, 0],
+                    [-0.08 * s, -2.46 * s, 0], [-0.36 * s, -2.46 * s, 0],
+                    fill_color=suit, fill_opacity=1, stroke_color=DARK, stroke_width=sl)
+    leg_r = Polygon([0.03 * s, -0.50 * s, 0], [0.44 * s, -0.50 * s, 0],
+                    [0.36 * s, -2.46 * s, 0], [0.08 * s, -2.46 * s, 0],
+                    fill_color=suit, fill_opacity=1, stroke_color=DARK, stroke_width=sl)
+    crease_l = Line([-0.24 * s, -0.62 * s, 0], [-0.22 * s, -2.38 * s, 0],
+                    color=suit_hi, stroke_width=2 * s)
+    crease_r = Line([0.24 * s, -0.62 * s, 0], [0.22 * s, -2.38 * s, 0],
+                    color=suit_hi, stroke_width=2 * s)
+    shoe_l = RoundedRectangle(corner_radius=0.07 * s, width=0.56 * s, height=0.25 * s,
+                              fill_color="#0D0D12", fill_opacity=1, stroke_color=DARK,
+                              stroke_width=2 * s).move_to([-0.28 * s, -2.60 * s, 0])
+    shoe_r = RoundedRectangle(corner_radius=0.07 * s, width=0.56 * s, height=0.25 * s,
+                              fill_color="#0D0D12", fill_opacity=1, stroke_color=DARK,
+                              stroke_width=2 * s).move_to([0.29 * s, -2.60 * s, 0])
+    shoe_sh = VGroup(
+        Arc(radius=0.10 * s, start_angle=30 * DEGREES, angle=90 * DEGREES,
+            color=WHITE, stroke_width=2 * s, stroke_opacity=0.65).move_to([-0.36 * s, -2.58 * s, 0]),
+        Arc(radius=0.10 * s, start_angle=30 * DEGREES, angle=90 * DEGREES,
+            color=WHITE, stroke_width=2 * s, stroke_opacity=0.65).move_to([0.21 * s, -2.58 * s, 0]),
+    )
+
+    jacket = RoundedRectangle(corner_radius=0.16 * s, width=1.14 * s, height=1.54 * s,
+                              fill_color=suit, fill_opacity=1, stroke_color=DARK,
+                              stroke_width=sl).move_to([0, 0.17 * s, 0])
+    shirt_v = Polygon([-0.21 * s, 0.93 * s, 0], [0.21 * s, 0.93 * s, 0], [0, 0.10 * s, 0],
+                      fill_color=shirt, fill_opacity=1, stroke_color=DARK,
+                      stroke_width=1.5 * s)
+    lap_l = Polygon([-0.46 * s, 0.90 * s, 0], [-0.13 * s, 0.90 * s, 0],
+                    [0, 0.10 * s, 0], [-0.30 * s, 0.26 * s, 0],
+                    fill_color=suit_hi, fill_opacity=1, stroke_color=DARK,
+                    stroke_width=1.8 * s)
+    lap_r = Polygon([0.13 * s, 0.90 * s, 0], [0.46 * s, 0.90 * s, 0],
+                    [0.30 * s, 0.26 * s, 0], [0, 0.10 * s, 0],
+                    fill_color=suit_hi, fill_opacity=1, stroke_color=DARK,
+                    stroke_width=1.8 * s)
+    collar_l = Polygon([-0.21 * s, 0.93 * s, 0], [-0.02 * s, 0.93 * s, 0],
+                       [-0.09 * s, 0.72 * s, 0],
+                       fill_color=shirt, fill_opacity=1, stroke_color=DARK,
+                       stroke_width=1.5 * s)
+    collar_r = Polygon([0.02 * s, 0.93 * s, 0], [0.21 * s, 0.93 * s, 0],
+                       [0.09 * s, 0.72 * s, 0],
+                       fill_color=shirt, fill_opacity=1, stroke_color=DARK,
+                       stroke_width=1.5 * s)
+    tie_knot = Polygon([0, 0.84 * s, 0], [-0.075 * s, 0.76 * s, 0],
+                       [0, 0.69 * s, 0], [0.075 * s, 0.76 * s, 0],
+                       fill_color=tie_col, fill_opacity=1, stroke_color=DARK,
+                       stroke_width=1.5 * s)
+    tie = Polygon([-0.06 * s, 0.69 * s, 0], [0.06 * s, 0.69 * s, 0],
+                  [0.095 * s, 0.26 * s, 0], [0, 0.12 * s, 0], [-0.095 * s, 0.26 * s, 0],
+                  fill_color=tie_col, fill_opacity=1, stroke_color=DARK,
+                  stroke_width=1.5 * s)
+    tie_stripe = Line([-0.045 * s, 0.56 * s, 0], [0.02 * s, 0.56 * s, 0],
+                      color="#FFD9D9", stroke_width=2 * s, stroke_opacity=0.35)
+    buttons = VGroup(*[
+        Circle(radius=0.04 * s, fill_color="#3A3A4C", fill_opacity=1,
+               stroke_color=DARK, stroke_width=1 * s).move_to([0.03 * s, (-0.08 - i * 0.24) * s, 0])
+        for i in range(2)])
+    pocket = Polygon([0.26 * s, 0.54 * s, 0], [0.50 * s, 0.54 * s, 0],
+                     [0.40 * s, 0.68 * s, 0],
+                     fill_color=shirt, fill_opacity=1, stroke_color=DARK,
+                     stroke_width=1.2 * s)
+    neck = Rectangle(width=0.24 * s, height=0.18 * s, fill_color=skin,
+                     fill_opacity=1, stroke_color=DARK,
+                     stroke_width=2 * s).move_to([0, 0.98 * s, 0])
+
+    head = Circle(radius=0.62 * s, fill_color=skin, fill_opacity=1,
+                  stroke_color=DARK, stroke_width=3.2 * s).move_to([0, 1.52 * s, 0])
+    ear_l = Circle(radius=0.14 * s, fill_color=skin, fill_opacity=1,
+                   stroke_color=DARK, stroke_width=2.5 * s).move_to([-0.60 * s, 1.52 * s, 0])
+    ear_r = ear_l.copy().move_to([0.60 * s, 1.52 * s, 0])
+    ear_in_l = Circle(radius=0.05 * s, fill_color=SKIN_SHADOW, fill_opacity=1,
+                      stroke_color=DARK, stroke_width=1 * s).move_to([-0.60 * s, 1.52 * s, 0])
+    ear_in_r = ear_in_l.copy().move_to([0.60 * s, 1.52 * s, 0])
+    curly = _spiral(0.16 * s, 2.20 * s, turns=2.4, r1=0.17 * s, r0=0.03 * s)
+    curly.set_color(DARK).set_stroke(width=6 * s)
+    hair_tufts = VGroup(
+        Line([-0.30 * s, 2.04 * s, 0], [-0.18 * s, 2.13 * s, 0], color=DARK, stroke_width=2 * s),
+        Line([0.30 * s, 2.02 * s, 0], [0.41 * s, 2.08 * s, 0], color=DARK, stroke_width=2 * s),
+    )
+    eb_l = Arc(radius=0.22 * s, start_angle=40 * DEGREES, angle=95 * DEGREES,
+               color=DARK, stroke_width=5 * s).move_to([-0.27 * s, 1.51 * s, 0])
+    eb_r = Arc(radius=0.22 * s, start_angle=45 * DEGREES, angle=95 * DEGREES,
+               color=DARK, stroke_width=5 * s).move_to([0.27 * s, 1.51 * s, 0])
+
+    # sunglasses
+    lens_l = RoundedRectangle(corner_radius=0.10 * s, width=0.52 * s, height=0.36 * s,
+                              fill_color="#101014", fill_opacity=1,
+                              stroke_color="#050507", stroke_width=4 * s).move_to([-0.26 * s, 1.56 * s, 0])
+    lens_r = RoundedRectangle(corner_radius=0.10 * s, width=0.48 * s, height=0.33 * s,
+                              fill_color="#101014", fill_opacity=1,
+                              stroke_color="#050507", stroke_width=4 * s).move_to([0.24 * s, 1.555 * s, 0])
+    gloss = VGroup(
+        Line([-0.40 * s, 1.66 * s, 0], [-0.24 * s, 1.46 * s, 0], color=WHITE,
+             stroke_width=5 * s, stroke_opacity=0.55),
+        Line([-0.29 * s, 1.66 * s, 0], [-0.19 * s, 1.53 * s, 0], color=WHITE,
+             stroke_width=3 * s, stroke_opacity=0.4),
+        Line([9 * DEGREES * 0 + 0.10 * s, 1.64 * s, 0], [0.23 * s, 1.47 * s, 0], color=WHITE,
+             stroke_width=4.5 * s, stroke_opacity=0.5),
+        Line([0.35 * s, 1.64 * s, 0], [0.33 * s, 1.57 * s, 0], color=WHITE,
+             stroke_width=3 * s, stroke_opacity=0.35),
+    )
+    bridge = Line([-0.01 * s, 1.57 * s, 0], [0.01 * s, 1.56 * s, 0],
+                  color="#050507", stroke_width=5 * s)
+    temple_l = Line([-0.51 * s, 1.58 * s, 0], [-0.63 * s, 1.56 * s, 0],
+                    color="#050507", stroke_width=5 * s)
+    temple_r = Line([0.47 * s, 1.57 * s, 0], [0.63 * s, 1.55 * s, 0],
+                    color="#050507", stroke_width=5 * s)
+
+    nose = Polygon([0, 1.42 * s, 0], [-0.06 * s, 1.32 * s, 0], [0.05 * s, 1.32 * s, 0],
+                   fill_color=skin, fill_opacity=1, stroke_color=DARK,
+                   stroke_width=2 * s)
+    mouth = Ellipse(width=0.25 * s, height=0.11 * s, fill_color="#4A2323",
+                    fill_opacity=1, stroke_color=DARK, stroke_width=2.5 * s).move_to([0, 1.26 * s, 0])
+    teeth = Line([-0.10 * s, 1.29 * s, 0], [0.10 * s, 1.29 * s, 0], color="#FFF6E8",
+                 stroke_width=2.5 * s, stroke_opacity=0.85)
+    cheek_l = Ellipse(width=0.20 * s, height=0.11 * s, fill_color=CHEEK,
+                      fill_opacity=0.40, stroke_width=0).move_to([-0.36 * s, 1.35 * s, 0])
+    cheek_r = cheek_l.copy().move_to([0.36 * s, 1.35 * s, 0])
+
+    # arms: suit sleeves, white cuffs, hands
+    def sleeve(sh, el, hp):
+        grp = VGroup()
+        grp.add(Line(sh, el, color=DARK, stroke_width=21 * s),
+                Line(el, hp, color=DARK, stroke_width=21 * s))
+        grp.add(Line(sh, el, color=suit, stroke_width=15 * s),
+                Line(el, hp, color=suit, stroke_width=15 * s))
+        d = np.array(hp) - np.array(el)
+        dn = d / (np.linalg.norm(d) + 1e-9)
+        cuff_c = np.array(hp) - dn * 0.17 * s
+        perp = np.array([-dn[1], dn[0], 0.0])
+        cuff = Line(cuff_c - perp * 0.10 * s, cuff_c + perp * 0.10 * s,
+                    color=shirt, stroke_width=5 * s)
+        grp.add(cuff)
+        hand_c = np.array(hp) + dn * 0.05 * s
+        hand = Circle(radius=0.115 * s, fill_color=skin, fill_opacity=1,
+                      stroke_color=DARK, stroke_width=2.2 * s).move_to(hand_c)
+        thumb = Circle(radius=0.055 * s, fill_color=skin, fill_opacity=1,
+                       stroke_color=DARK, stroke_width=1.8 * s).move_to(
+            hand_c + perp * 0.10 * s + dn * 0.02 * s)
+        grp.add(hand, thumb)
+        grp.add(Circle(radius=0.075 * s, fill_color=suit_hi, fill_opacity=1,
+                       stroke_color=DARK, stroke_width=1.8 * s).move_to(el))
+        return grp
+
+    piv_r = np.array([0.50 * s, 0.80 * s, 0.0])
+    piv_l = np.array([-0.50 * s, 0.80 * s, 0.0])
+    arm_r = sleeve((0.50 * s, 0.80 * s, 0), (0.86 * s, 0.28 * s, 0), (1.06 * s, -0.28 * s, 0))
+    arm_l = sleeve((-0.50 * s, 0.80 * s, 0), (-0.86 * s, 0.28 * s, 0), (-1.06 * s, -0.28 * s, 0))
+    sh_l = Circle(radius=0.09 * s, fill_color=suit_hi, fill_opacity=1,
+                  stroke_color=DARK, stroke_width=1.8 * s).move_to(piv_l)
+    sh_r = Circle(radius=0.09 * s, fill_color=suit_hi, fill_opacity=1,
+                  stroke_color=DARK, stroke_width=1.8 * s).move_to(piv_r)
+
+    head_group = VGroup(head, ear_l, ear_r, ear_in_l, ear_in_r, curly, hair_tufts,
+                        eb_l, eb_r, lens_l, lens_r, gloss, bridge, temple_l, temple_r,
+                        nose, mouth, teeth, cheek_l, cheek_r)
+    g.add(shadow, leg_l, leg_r, crease_l, crease_r, shoe_l, shoe_r, shoe_sh,
+          jacket, shirt_v, lap_l, lap_r, collar_l, collar_r, tie_knot, tie, tie_stripe,
+          buttons, pocket, neck, head_group,
+          arm_l, arm_r, sh_l, sh_r)
+    g._head_group = head_group
+    g._arm_l_group = arm_l
+    g._arm_r_group = arm_r
+    g._mouth = mouth
+    g._teeth = teeth
+    g._piv_l = piv_l
+    g._piv_r = piv_r
+    return g
+
+
+def _sym_badge(ring_color, icon, r=0.62):
+    shadow = Circle(radius=r, fill_color=DARK, fill_opacity=0.25,
+                    stroke_width=0).move_to([0.07, -0.08, 0])
+    disc = Circle(radius=r, fill_color="#FFF6E8", fill_opacity=1,
+                  stroke_color=DARK, stroke_width=3.2)
+    ring = Circle(radius=r - 0.075, fill_opacity=0,
+                  stroke_color=ring_color, stroke_width=6.5)
+    icon = icon.copy()
+    if icon.width > 1.02:
+        icon.scale_to_fit_width(1.02)
+    if icon.height > 1.02:
+        icon.scale_to_fit_height(1.02)
+    icon.move_to([0, 0, 0])
+    return VGroup(shadow, disc, ring, icon)
+
+
+def _icon_decisions():
+    bulb, rays = _make_bulb()
+    bulb.scale(0.78).move_to([-0.10, 0.10, 0])
+    rays.scale(0.78).move_to([-0.10, 0.10, 0])
+    grp = VGroup(bulb, rays)
+    check_bg = Circle(radius=0.26, fill_color="#2E8B57", fill_opacity=1,
+                      stroke_color=DARK, stroke_width=2.5).move_to([0.33, -0.34, 0])
+    chk = VGroup(
+        Line([0.20, -0.34, 0], [0.295, -0.44, 0], color="#FFF6E8", stroke_width=7),
+        Line([0.295, -0.44, 0], [0.46, -0.22, 0], color="#FFF6E8", stroke_width=7),
+    )
+    grp.add(check_bg, chk)
+    return grp
+
+
+def _icon_strategy():
+    c1 = Circle(radius=0.46, fill_color=CORAL, fill_opacity=1, stroke_color=DARK, stroke_width=3)
+    c2 = Circle(radius=0.32, fill_color="#FFF6E8", fill_opacity=1, stroke_color=DARK, stroke_width=2)
+    c3 = Circle(radius=0.17, fill_color=CORAL, fill_opacity=1, stroke_color=DARK, stroke_width=2)
+    arrow = Arrow([0.58, 0.58, 0], [0.10, 0.10, 0], buff=0, color=DARK,
+                  stroke_width=6, tip_length=0.20)
+    f1 = Line([0.58, 0.58, 0], [0.46, 0.70, 0], color=DARK, stroke_width=5)
+    f2 = Line([0.58, 0.58, 0], [0.70, 0.46, 0], color=DARK, stroke_width=5)
+    return VGroup(c1, c2, c3, arrow, f1, f2)
+
+
+def _icon_skill():
+    rib_l = Polygon([-0.34, 0.46, 0], [-0.10, 0.46, 0], [-0.02, 0.02, 0], [-0.24, 0.0, 0],
+                    fill_color=CORAL, fill_opacity=1, stroke_color=DARK, stroke_width=2.5)
+    rib_r = Polygon([0.10, 0.46, 0], [0.34, 0.46, 0], [0.24, 0.0, 0], [0.02, 0.02, 0],
+                    fill_color=BLUE, fill_opacity=1, stroke_color=DARK, stroke_width=2.5)
+    med = Circle(radius=0.36, fill_color=GOLD, fill_opacity=1,
+                 stroke_color=DARK, stroke_width=3).move_to([0, -0.16, 0])
+    med_in = Circle(radius=0.27, fill_color=GOLD_DARK, fill_opacity=1,
+                    stroke_color=DARK, stroke_width=1.5).move_to([0, -0.16, 0])
+    star = Star(n=5, outer_radius=0.17, inner_radius=0.07, fill_color="#FFF6E8",
+                fill_opacity=1, stroke_width=0).move_to([0, -0.16, 0])
+    shine = Arc(radius=0.27, start_angle=105 * DEGREES, angle=60 * DEGREES,
+                color=WHITE, stroke_width=3, stroke_opacity=0.75).move_to([0, -0.16, 0])
+    return VGroup(rib_l, rib_r, med, med_in, star, shine)
+
+
+def make_chance_vs_skill_scene(seconds, tracker, cfg):
+    import random
+    g = VGroup()
+
+    def _w(t, a, b):
+        if t <= a:
+            return 0.0
+        if t >= b:
+            return 1.0
+        return ease((t - a) / (b - a))
+
+    def _win(t, a, b, edge=0.30):
+        if t <= a or t >= b:
+            return 0.0
+        if t < a + edge:
+            return ease((t - a) / edge)
+        if t > b - edge:
+            return 1.0 - ease((t - (b - edge)) / edge)
+        return 1.0
+
+    def _over(t, a, b):
+        u = _w(t, a, b)
+        return 1.0 + 2.70158 * (u - 1) ** 3 + 1.70158 * (u - 1) ** 2
+
+    def _seg(t, a, b, va, vb):
+        if t <= a:
+            return va
+        if t >= b:
+            return vb
+        return va + (vb - va) * ease((t - a) / (b - a))
+
+    def _clamp(x, lo=0.0, hi=1.0):
+        return max(lo, min(hi, x))
+
+    # ================= LEFT PANEL: coin flip + blackboard =================
+    left_bg = Rectangle(width=8.2, height=8.4, fill_color="#EDE0C6",
+                        fill_opacity=1, stroke_width=0).move_to([-4.0, 0.0, 0])
+    g.add(left_bg)
+    for i in range(12):
+        lx = -7.9 + i * 0.66
+        g.add(Line([lx, -4.0, 0], [lx, 4.0, 0], color=DARK,
+                   stroke_width=1, stroke_opacity=0.045))
+    left_glow = Ellipse(width=7.6, height=5.4, fill_color="#FFF6DA",
+                        fill_opacity=0.35, stroke_width=0).move_to([-3.6, 0.6, 0])
+    g.add(left_glow)
+
+    # blackboard with wooden frame and tray
+    bb_cx, bb_cy = -3.66, 0.46
+    bb_frame = RoundedRectangle(corner_radius=0.12, width=6.34, height=3.84,
+                                fill_color="#8A5A32", fill_opacity=1,
+                                stroke_color=DARK, stroke_width=4).move_to([bb_cx, bb_cy, 0])
+    bb_frame_hi = RoundedRectangle(corner_radius=0.10, width=6.46, height=3.96,
+                                   fill_opacity=0, stroke_color="#5E3C20",
+                                   stroke_width=2).move_to([bb_cx, bb_cy, 0])
+    bb_slate = RoundedRectangle(corner_radius=0.06, width=6.0, height=3.50,
+                                fill_color="#23423C", fill_opacity=1,
+                                stroke_color=DARK, stroke_width=2).move_to([bb_cx, bb_cy, 0])
+    smudges = VGroup(
+        Ellipse(width=2.8, height=1.1, fill_color="#2E544D", fill_opacity=0.55,
+                stroke_width=0).move_to([-5.2, 1.55, 0]),
+        Ellipse(width=2.4, height=0.9, fill_color="#2E544D", fill_opacity=0.45,
+                stroke_width=0).move_to([-2.0, -0.55, 0]),
+        Ellipse(width=1.8, height=0.8, fill_color="#2E544D", fill_opacity=0.4,
+                stroke_width=0).move_to([-2.9, 1.9, 0]),
+    )
+    tray_y = bb_cy - 1.93
+    tray = RoundedRectangle(corner_radius=0.05, width=5.9, height=0.20,
+                            fill_color="#9C6A3C", fill_opacity=1,
+                            stroke_color=DARK, stroke_width=2.5).move_to([bb_cx, tray_y, 0])
+    eraser = VGroup(
+        RoundedRectangle(corner_radius=0.03, width=0.62, height=0.20,
+                         fill_color="#D8CFBF", fill_opacity=1, stroke_color=DARK,
+                         stroke_width=1.8).move_to([-5.55, tray_y + 0.19, 0]),
+        RoundedRectangle(corner_radius=0.03, width=0.62, height=0.09,
+                         fill_color="#3E3A35", fill_opacity=1, stroke_color=DARK,
+                         stroke_width=1.2).move_to([-5.55, tray_y + 0.335, 0]),
+    )
+    chalk_a = RoundedRectangle(corner_radius=0.03, width=0.34, height=0.10,
+                               fill_color=CHALK, fill_opacity=1, stroke_color=DARK,
+                               stroke_width=1.4).move_to([-1.35, tray_y + 0.14, 0]).rotate(-8 * DEGREES)
+    chalk_b = RoundedRectangle(corner_radius=0.03, width=0.30, height=0.10,
+                               fill_color="#F3D27A", fill_opacity=1, stroke_color=DARK,
+                               stroke_width=1.4).move_to([-1.72, tray_y + 0.14, 0]).rotate(6 * DEGREES)
+    g.add(bb_frame_hi, bb_frame, bb_slate, smudges, tray, eraser, chalk_a, chalk_b)
+
+    # chalk word CHANCE, written letter by letter
+    word = Text("CHANCE", font_size=78, color=CHALK, weight=BOLD)
+    word.scale_to_fit_width(4.45)
+    word.move_to([bb_cx, bb_cy + 0.62, 0])
+    word.rotate(-2.5 * DEGREES)
+    glyphs = list(word.submobjects)
+    glyph_c = [gl.get_center().copy() for gl in glyphs]
+    glyph_w = [gl.width for gl in glyphs]
+    for gl in glyphs:
+        gl.set_fill(opacity=0.0)
+    word_glow = Ellipse(width=5.3, height=1.5, fill_color="#FFF6DA",
+                        fill_opacity=0.0, stroke_width=0).move_to([bb_cx, bb_cy + 0.60, 0])
+    g.add(word_glow, word)
+
+    # chalk underline: three wavy strokes
+    ul_y = bb_cy - 0.14
+    uline = VGroup()
+    for k in range(3):
+        x0 = bb_cx - 2.18 + k * 1.46
+        x1 = x0 + 1.42
+        pts = []
+        for j in range(6):
+            u = j / 5.0
+            pts.append([x0 + (x1 - x0) * u, ul_y + 0.035 * math.sin(u * math.pi * 2 + k), 0])
+        m = VMobject()
+        m.set_points_smoothly(pts)
+        m.set_color(CHALK).set_stroke(width=6.5, opacity=0.0)
+        uline.add(m)
+    g.add(uline)
+
+    # chalk chevrons from the coin down to the word
+    chevs = VGroup()
+    for j in range(3):
+        cy_ = bb_cy + 1.58 - j * 0.19
+        chevs.add(Line([bb_cx - 0.16, cy_ + 0.10, 0], [bb_cx, cy_, 0], color=CHALK,
+                       stroke_width=4, stroke_opacity=0.0),
+                  Line([bb_cx + 0.16, cy_ + 0.10, 0], [bb_cx, cy_, 0], color=CHALK,
+                       stroke_width=4, stroke_opacity=0.0))
+    g.add(chevs)
+
+    # flipping coin above the board (no character)
+    coin_home = np.array([bb_cx, 3.10, 0.0])
+    coin_h = make_coin(0.35, "heads").move_to(coin_home)
+    coin_t = make_coin(0.35, "tails").move_to(coin_home)
+    coin_base_w = coin_h.width
+    coin_bounce = Ellipse(width=1.5, height=0.16, fill_color=DARK, fill_opacity=0.10,
+                          stroke_width=0).move_to([bb_cx, 2.47, 0])
+    trails = VGroup(
+        Arc(radius=0.56, start_angle=35 * DEGREES, angle=110 * DEGREES, color=GOLD_DARK,
+            stroke_width=4, stroke_opacity=0.55).move_to(coin_home),
+        Arc(radius=0.76, start_angle=35 * DEGREES, angle=110 * DEGREES, color=GOLD_DARK,
+            stroke_width=3, stroke_opacity=0.40).move_to(coin_home),
+    )
+    sparkles = []
+    for (sx, sy, sph, sw) in ((-0.62, 0.36, 0.0, 0.22), (0.66, 0.24, 1.6, 0.18),
+                              (-0.50, -0.38, 3.1, 0.16), (0.56, -0.36, 4.4, 0.19),
+                              (0.06, 0.62, 2.2, 0.15)):
+        st = _star4(sw / 2, color="#FFF2B0")
+        st.move_to(coin_home + np.array([sx, sy, 0.0]))
+        sparkles.append((st, st.get_center().copy(), sph, sw))
+    g.add(coin_bounce, trails, coin_h, coin_t, *[sp[0] for sp in sparkles])
+
+    # chalk stick in hand (updater moves it)
+    chalk = VGroup(
+        RoundedRectangle(corner_radius=0.035, width=0.40, height=0.13,
+                         fill_color=CHALK, fill_opacity=1, stroke_color=DARK,
+                         stroke_width=1.5),
+        RoundedRectangle(corner_radius=0.02, width=0.13, height=0.12,
+                         fill_color="#E9D9A8", fill_opacity=1, stroke_color=DARK,
+                         stroke_width=1.2).move_to([0.15, 0, 0]),
+    )
+    chalk.move_to([-2.05, tray_y + 0.10, 0])
+    chalk.rotate(30 * DEGREES)
+    g.add(chalk)
+    # chalk dust particles from writing
+    dust = VGroup()
+    for i in range(14):
+        d = Circle(radius=0.022, fill_color=CHALK, fill_opacity=0, stroke_width=0)
+        dust.add(d)
+    g.add(dust)
+
+    # ================= RIGHT PANEL: seminar stage =================
+    right_bg = Rectangle(width=8.2, height=8.4, fill_color="#1E505A",
+                         fill_opacity=1, stroke_width=0).move_to([4.0, 0.0, 0])
+    g.add(right_bg)
+    # top curtain valance
+    valance = VGroup(
+        Rectangle(width=7.2, height=0.52, fill_color="#7A2D36", fill_opacity=1,
+                  stroke_color=DARK, stroke_width=2.5).move_to([3.6, 3.80, 0]),
+    )
+    for i in range(9):
+        vx = 0.40 + i * 0.80
+        valance.add(Circle(radius=0.40, fill_color="#7A2D36", fill_opacity=1,
+                           stroke_color=DARK, stroke_width=2.2).move_to([vx, 3.55, 0]))
+        valance.add(Rectangle(width=0.80, height=0.40, fill_color="#7A2D36", fill_opacity=1,
+                              stroke_width=0).move_to([vx, 3.57, 0]))
+        valance.add(Arc(radius=0.40, start_angle=180 * DEGREES, angle=180 * DEGREES,
+                        color=DARK, stroke_width=2.5).move_to([vx, 3.55, 0]))
+    g.add(valance)
+    # right drape
+    drape = VGroup()
+    for i in range(3):
+        dx = 6.86 + (i % 2) * 0.03
+        drape.add(RoundedRectangle(corner_radius=0.18, width=0.42, height=6.9,
+                                   fill_color="#7A2D36" if i % 2 == 0 else "#6A2530",
+                                   fill_opacity=1, stroke_color=DARK,
+                                   stroke_width=2).move_to([dx, -0.15, 0]))
+    g.add(drape)
+    # sunburst behind speaker
+    sun_c = np.array([4.65, 0.45, 0.0])
+    sunburst = VGroup()
+    for i in range(16):
+        a = i * (360.0 / 16) * DEGREES
+        sunburst.add(Line([0.95 * math.cos(a), 0.95 * math.sin(a), 0],
+                          [2.05 * math.cos(a), 2.05 * math.sin(a), 0],
+                          color="#FFF2B0", stroke_width=10, stroke_opacity=0.14))
+    sunburst.move_to(sun_c)
+    sun_ring = Circle(radius=1.0, fill_opacity=0, stroke_color="#FFF2B0",
+                      stroke_width=4, stroke_opacity=0.16).move_to(sun_c)
+    g.add(sunburst, sun_ring)
+    # spotlight cones + warm glow
+    cone1 = Polygon([3.85, 4.15, 0], [5.05, 4.15, 0], [7.10, -2.78, 0], [2.45, -2.78, 0],
+                    fill_color="#FFF6DA", fill_opacity=0.11, stroke_width=0)
+    cone2 = Polygon([0.30, 4.15, 0], [1.25, 4.15, 0], [2.55, -2.78, 0], [-0.30, -2.78, 0],
+                    fill_color="#FFF6DA", fill_opacity=0.07, stroke_width=0)
+    speaker_glow = Ellipse(width=5.6, height=4.7, fill_color="#FFF1C9",
+                           fill_opacity=0.15, stroke_width=0).move_to([4.65, 0.35, 0])
+    g.add(speaker_glow, cone2, cone1)
+    # stage floor + rug
+    floor = Rectangle(width=7.4, height=1.30, fill_color="#153C44",
+                      fill_opacity=1, stroke_width=0).move_to([3.6, -3.43, 0])
+    floor_top = Line([0.0, -2.78, 0], [7.2, -2.78, 0], color="#0C2C33", stroke_width=6)
+    rug = VGroup(
+        Ellipse(width=4.9, height=0.88, fill_color="#D9A441", fill_opacity=1,
+                stroke_color=DARK, stroke_width=2.5).move_to([4.65, -2.86, 0]),
+        Ellipse(width=4.3, height=0.68, fill_color="#B9822F", fill_opacity=1,
+                stroke_color=DARK, stroke_width=1.5).move_to([4.65, -2.86, 0]),
+    )
+    g.add(floor, floor_top, rug)
+
+    # stage lights on the top edge of the right panel
+    lamps = VGroup()
+    for lx_ in (1.55, 4.45, 6.30):
+        lamps.add(Line([lx_, 4.10, 0], [lx_, 3.72, 0], color=DARK, stroke_width=5))
+        lamps.add(Circle(radius=0.16, fill_color="#FFE9A8", fill_opacity=1,
+                         stroke_color=DARK, stroke_width=2.5).move_to([lx_, 3.66, 0]))
+    g.add(lamps)
+
+    # timeline rail behind the symbol badges
+    rail_x = 1.42
+    rail = Line([rail_x, 3.02, 0], [rail_x, -1.58, 0], color="#FFF6E8",
+                stroke_width=4, stroke_opacity=0.22)
+    g.add(rail)
+
+    # symbol badges (appear in narration order)
+    sym_decisions = _sym_badge(TEAL, _icon_decisions())
+    sym_strategy = _sym_badge(MUSTARD, _icon_strategy())
+    sym_skill = _sym_badge(CORAL, _icon_skill())
+    sym_defs = [
+        (sym_decisions, np.array([rail_x, 2.28, 0.0]), 4.95, 0.0, TEAL),
+        (sym_strategy, np.array([rail_x, 0.76, 0.0]), 6.35, 1.7, MUSTARD),
+        (sym_skill, np.array([rail_x, -0.80, 0.0]), 7.80, 3.1, CORAL),
+    ]
+    sym_info = []
+    for grp, base, a_t, ph, ring_col in sym_defs:
+        grp.move_to(base)
+        g.add(grp)
+        # pulse ring on appear
+        pulse = Circle(radius=0.62, fill_opacity=0, stroke_color=ring_col,
+                       stroke_width=6, stroke_opacity=0).move_to(base)
+        g.add(pulse)
+        sym_info.append((grp, base, grp.width, a_t, ph, pulse))
+
+    # ================= speaker character =================
+    CX, CY, S = 4.78, -0.34, 0.94
+    char = _make_motivator("happy", S)
+    lc = char.get_center().copy()
+    piv_l_rel = char._piv_l - lc
+    piv_r_rel = char._piv_r - lc
+    mouth_local = char._mouth.get_center().copy()
+    mouth_rel = mouth_local - lc
+    teeth_local = char._teeth.get_center().copy()
+    teeth_rel = teeth_local - lc
+    char.move_to([CX, CY, 0])
+    char_c0 = char.get_center().copy()
+    piv_l_base = char_c0 + piv_l_rel
+    piv_r_base = char_c0 + piv_r_rel
+    mouth_base = char_c0 + mouth_rel
+    teeth_base = char_c0 + teeth_rel
+    g.add(char)
+
+    # trophy above the speaker
+    trophy = make_trophy(1.30)
+    trophy_base = np.array([4.78, 2.78, 0.0])
+    trophy.move_to(trophy_base)
+    trophy_w0 = trophy.width
+    trophy.rotate(-5 * DEGREES)
+    trophy_pulse = Circle(radius=0.65, fill_opacity=0, stroke_color=GOLD,
+                          stroke_width=6, stroke_opacity=0).move_to(trophy_base)
+    g.add(trophy, trophy_pulse)
+    t_sparkles = []
+    for (sx, sy, sph, sw) in ((-0.85, 0.25, 0.0, 0.24), (0.86, 0.18, 1.5, 0.20),
+                              (-0.55, 0.78, 3.0, 0.17), (0.52, 0.74, 4.2, 0.19),
+                              (0.0, -0.60, 2.1, 0.15)):
+        st = _star4(sw / 2, color="#FFF2B0")
+        sp = trophy_base + np.array([sx, sy, 0.0])
+        st.move_to(sp)
+        st.set_opacity(0)
+        t_sparkles.append((st, sp, sph, sw))
+        g.add(st)
+
+    # audience silhouettes along the bottom of the right panel
+    audience = VGroup()
+    aud_heads = []
+    aud_specs = [(0.85, -3.72, 0.40, 0.0), (1.95, -3.84, 0.36, 0.7),
+                 (3.10, -3.78, 0.42, 1.4), (5.95, -3.82, 0.40, 2.1),
+                 (6.70, -3.70, 0.36, 2.9)]
+    for (ax, ay, ar, aph) in aud_specs:
+        ag = VGroup()
+        ag.add(Ellipse(width=ar * 3.4, height=ar * 1.8, fill_color="#0E2A31",
+                       fill_opacity=1, stroke_width=0).move_to([ax, ay - 0.78, 0]))
+        ag.add(Circle(radius=ar, fill_color="#0E2A31", fill_opacity=1,
+                      stroke_width=0).move_to([ax, ay, 0]))
+        ag.add(Arc(radius=ar * 0.92, start_angle=105 * DEGREES, angle=70 * DEGREES,
+                   color="#2E616B", stroke_width=3, stroke_opacity=0.5).move_to([ax, ay, 0]))
+        audience.add(ag)
+        aud_heads.append((ag, ag.get_center().copy(), aph))
+    g.add(audience)
+
+    # confetti (victory, right panel only)
+    rng = random.Random(23)
+    conf_cols = [MUSTARD, CORAL, TEAL, "#FFF3D8", BLUE, CREAM]
+    conf = []
+    for i in range(38):
+        w = rng.uniform(0.10, 0.20)
+        h = rng.uniform(0.05, 0.11)
+        piece = Rectangle(width=w, height=h, fill_color=conf_cols[i % len(conf_cols)],
+                          fill_opacity=1, stroke_width=0)
+        conf.append({
+            "m": piece,
+            "x0": rng.uniform(0.55, 6.75),
+            "t0": rng.uniform(9.05, 10.35),
+            "vy": rng.uniform(1.7, 2.8),
+            "amp": rng.uniform(0.12, 0.38),
+            "fr": rng.uniform(1.2, 2.6),
+            "ph": rng.uniform(0.0, 6.28),
+            "rot": rng.uniform(-180.0, 180.0),
+            "last": 0.0,
+        })
+        piece.set_opacity(0)
+        g.add(piece)
+
+    # divider on top
+    divider = Rectangle(width=0.10, height=8.4, fill_color=DARK,
+                        fill_opacity=1, stroke_width=0).move_to([0, 0, 0])
+    divider_gold = Line([0, -4.1, 0], [0, 4.1, 0], color="#FFF2B0",
+                        stroke_width=1.6, stroke_opacity=0.55)
+    div_gem = VGroup(
+        Square(side_length=0.34, fill_color=MUSTARD, fill_opacity=1,
+               stroke_color=DARK, stroke_width=3).rotate(PI / 4).move_to([0, 0, 0]),
+        Circle(radius=0.07, fill_color=CREAM, fill_opacity=1, stroke_width=0).move_to([0, 0, 0]),
+    )
+    g.add(divider, divider_gold, div_gem)
+
+    # ================= animation =================
+    st = {"bob": 0.0, "arm_l": 0.0, "arm_r": 0.0, "trail": 0.0,
+          "sun": 0.0, "chalk_ang": 30.0}
+    tray_pos = np.array([-2.05, tray_y + 0.10, 0.0])
+    chev_pos_y = [bb_cy + 1.58 - j * 0.19 for j in range(3)]
+    ul_starts = [2.55, 2.71, 2.87]
+
+    def scene_upd(m):
+        t = float(tracker.get_value())  # 0..11
+
+        # ---------- LEFT: coin flip ----------
+        dim_left = 1.0 - 0.55 * _w(t, 3.92, 4.55)
+        coin_cx = coin_home[0]
+        coin_cy = coin_home[1] + 0.12 * math.sin(t * 2.5)
+        spin = 2.2 * t + 0.15 * math.sin(t * 3.1)
+        cyc = math.cos(spin * 2 * math.pi)
+        show_heads = cyc >= 0
+        squash = max(0.13, abs(cyc))
+        for c, visible in ((coin_h, show_heads), (coin_t, not show_heads)):
+            c.move_to([coin_cx, coin_cy, 0])
+            c.scale_to_fit_width(max(0.035, coin_base_w * squash))
+            c.set_opacity((1.0 if visible else 0.0) * dim_left)
+        bounce_w = 1.5 * (1.0 - 0.25 * (coin_cy - coin_home[1]) / 0.12)
+        coin_bounce.stretch_to_fit_width(max(0.3, bounce_w))
+        coin_bounce.move_to([coin_cx, 2.47, 0])
+        coin_bounce.set_opacity(0.12 * dim_left)
+        trail_ang = 14.0 * math.sin(t * 1.6)
+        d_ang = trail_ang - st["trail"]
+        for tr in trails:
+            tr.rotate(d_ang * DEGREES, about_point=tr.get_center())
+        st["trail"] = trail_ang
+        for tr in trails:
+            tr.move_to([coin_cx, coin_cy, 0])
+            tr.set_opacity((0.55 if tr is trails[0] else 0.40) * dim_left
+                           * (0.75 + 0.25 * math.sin(t * 5.0)))
+        for st_, sp_, sph_, sw_ in sparkles:
+            tw = 0.5 + 0.5 * math.sin(t * 6.0 + sph_)
+            st_.set_opacity(dim_left * (0.25 + 0.75 * tw))
+            st_.scale_to_fit_width(max(0.02, sw_ * (0.45 + 0.55 * tw)))
+            st_.move_to(sp_ + UP * 0.04 * math.sin(t * 2.1 + sph_))
+
+        # ---------- LEFT: chalk writing ----------
+        word_dim = 1.0 - 0.62 * _w(t, 3.92, 4.55)
+        for i, gl in enumerate(glyphs):
+            start_i = 0.55 + i * 0.34
+            reveal = ease(_clamp((t - start_i) / 0.16))
+            gl.set_fill(opacity=reveal * word_dim)
+        word_glow.set_opacity((0.10 + 0.05 * math.sin(t * 4.0))
+                              * _w(t, 0.8, 1.4) * (1.0 - 0.75 * _w(t, 3.92, 4.55)))
+        word.rotate(0)  # keep static
+        for k, m_ul in enumerate(uline):
+            rv = ease(_clamp((t - ul_starts[k]) / 0.17))
+            m_ul.set_stroke(opacity=rv * 0.92 * word_dim)
+        for j in range(3):
+            cv_op = ease(_clamp((t - (2.95 + j * 0.10)) / 0.16)) * 0.62 * word_dim
+            for ln in chevs[2 * j: 2 * j + 2]:
+                ln.set_stroke(opacity=cv_op)
+        # chalk stick path
+        if t < 0.28:
+            cpos = tray_pos.copy()
+            cang_t = 30.0
+            writing = False
+        elif t < 0.55:
+            u = ease((t - 0.28) / 0.27)
+            first = glyph_c[0] + np.array([glyph_w[0] * 0.5 + 0.02, 0.10, 0.0])
+            cpos = tray_pos + (first - tray_pos) * u
+            cang_t = 30.0 + 22.0 * math.sin(u * math.pi)
+            writing = False
+        elif t < 2.60:
+            idx = min(5, int((t - 0.55) / 0.34))
+            frac = ((t - 0.55) / 0.34) - idx
+            lx_ = glyph_c[idx][0] - glyph_w[idx] * 0.5 + glyph_w[idx] * _clamp(frac)
+            cpos = np.array([lx_ + 0.06, glyph_c[idx][1] + 0.10 + 0.035 * math.sin(t * 24.0), 0.0])
+            cang_t = 30.0 + 16.0 * math.sin(t * 23.0)
+            writing = True
+        elif t < 3.02:
+            u = _clamp((t - 2.60) / 0.42)
+            cpos = np.array([bb_cx - 2.10 + 4.20 * u, ul_y + 0.12 + 0.03 * math.sin(t * 26.0), 0.0])
+            cang_t = 30.0 + 14.0 * math.sin(t * 25.0)
+            writing = True
+        elif t < 3.42:
+            u = ease((t - 3.02) / 0.40)
+            start_p = np.array([bb_cx + 2.10, ul_y + 0.12, 0.0])
+            cpos = start_p + (tray_pos - start_p) * u
+            cang_t = 30.0 - 25.0 * math.sin(u * math.pi)
+            writing = False
+        else:
+            cpos = tray_pos.copy()
+            cang_t = 30.0
+            writing = False
+        d_ca = cang_t - st["chalk_ang"]
+        chalk.rotate(d_ca * DEGREES, about_point=chalk.get_center())
+        st["chalk_ang"] = cang_t
+        chalk.move_to(cpos)
+        # dust falls while writing
+        dust_on = writing and t < 3.05
+        for i, dp in enumerate(dust):
+            if not dust_on:
+                dp.set_opacity(0.0)
+                continue
+            phase = (t * 3.6 + i * 0.37) % 1.0
+            dx = cpos[0] + math.sin(i * 2.1) * 0.10 + 0.06 * math.sin(phase * 7 + i)
+            dy = cpos[1] - 0.10 - phase * 0.55
+            dp.move_to([dx, dy, 0])
+            dp.set_opacity(0.65 * (1.0 - phase))
+
+        # ---------- RIGHT: sunburst + stage lights ----------
+        sun_t = t * 7.0
+        d_sun = sun_t - st["sun"]
+        sunburst.rotate(d_sun * DEGREES, about_point=sun_c)
+        st["sun"] = sun_t
+        sunburst.set_opacity(0.9 + 0.1 * math.sin(t * 3.0))
+        sun_ring.set_stroke(opacity=0.16 + 0.08 * math.sin(t * 3.0 + 1.0))
+        cone1.set_fill(opacity=0.11 + 0.025 * math.sin(t * 2.4))
+        speaker_glow.set_opacity(0.15 + 0.03 * math.sin(t * 2.2))
+        for ag, abase, aph in aud_heads:
+            ag.move_to(abase + UP * 0.035 * math.sin(t * 2.0 + aph))
+
+        # ---------- RIGHT: character speech + gestures ----------
+        bob = 0.022 * math.sin(t * 2.2)
+        char.shift(UP * (bob - st["bob"]))
+        st["bob"] = bob
+
+        # mouth: talk flutter, small closed pauses at sentence breaks
+        talk_env = 1.0
+        talk_env -= 0.88 * _win(t, 3.86, 4.34, 0.10)
+        talk_env -= 0.50 * _win(t, 11.0, 11.4, 0.1)
+        flutter = 0.5 + 0.5 * math.sin(t * 19.0)
+        mh = 0.115 * S * max(0.16, talk_env * (0.20 + 0.85 * flutter))
+        char._mouth.scale_to_fit_height(max(0.015, mh))
+        char._mouth.move_to(mouth_base + UP * bob)
+        char._teeth.set_opacity(0.85 * talk_env * (0.4 + 0.6 * flutter))
+        char._teeth.move_to(teeth_base + UP * bob)
+
+        # arm gestures (left arm points to the badges, right arm lifts for victory)
+        al = 0.0
+        al = _seg(t, 0.30, 0.70, al, -40.0)
+        al = _seg(t, 1.10, 1.55, al, -18.0)
+        al = _seg(t, 2.10, 2.55, al, -34.0)
+        al = _seg(t, 3.30, 3.80, al, -10.0)
+        al = _seg(t, 4.55, 4.95, al, -58.0)
+        al = _seg(t, 6.10, 6.40, al, -65.0)
+        al = _seg(t, 7.55, 7.84, al, -63.0)
+        al = _seg(t, 8.80, 9.30, al, -20.0)
+        ar = 0.0
+        ar = _seg(t, 0.50, 0.95, ar, 24.0)
+        ar = _seg(t, 1.30, 1.70, ar, 10.0)
+        ar = _seg(t, 2.40, 2.85, ar, 28.0)
+        ar = _seg(t, 3.40, 3.85, ar, 8.0)
+        ar = _seg(t, 4.60, 5.05, ar, 16.0)
+        ar = _seg(t, 6.10, 6.45, ar, 24.0)
+        ar = _seg(t, 7.60, 7.95, ar, 18.0)
+        ar = _seg(t, 8.90, 9.25, ar, 86.0)
+        ar = _seg(t, 9.80, 10.30, ar, 96.0)
+        al += 4.0 * math.sin(t * 7.3) * talk_env
+        ar += 4.0 * math.sin(t * 7.3 + 1.1) * talk_env
+        d_al = al - st["arm_l"]
+        if abs(d_al) > 1e-9:
+            char._arm_l_group.rotate(d_al * DEGREES, about_point=piv_l_base + UP * bob)
+            st["arm_l"] = al
+        d_ar = ar - st["arm_r"]
+        if abs(d_ar) > 1e-9:
+            char._arm_r_group.rotate(d_ar * DEGREES, about_point=piv_r_base + UP * bob)
+            st["arm_r"] = ar
+
+        # ---------- RIGHT: symbol badges in narration order ----------
+        for grp, base, w0, a_t, ph, pulse in sym_info:
+            u = t - a_t
+            if u <= 0:
+                grp.set_opacity(0.0)
+                grp.move_to(base)
+                pulse.set_opacity(0.0)
+                continue
+            grp.set_opacity(_w(t, a_t, a_t + 0.14))
+            pop = max(0.03, min(1.20, _over(t, a_t, a_t + 0.42)))
+            wob = 1.0 + 0.03 * math.sin(t * 2.8 + ph)
+            grp.scale_to_fit_width(max(0.03, w0 * pop * wob))
+            grp.move_to(base + UP * (0.06 * math.sin(t * 2.5 + ph)))
+            if 0.0 < u < 0.55:
+                pu = u / 0.55
+                pulse.scale_to_fit_width(1.24 * (1.0 + 0.95 * ease(pu)))
+                pulse.set_opacity((1.0 - pu) * 0.8)
+            else:
+                pulse.set_opacity(0.0)
+
+        # ---------- RIGHT: trophy for victory ----------
+        ta = 9.05
+        if t <= ta:
+            trophy.set_opacity(0.0)
+            trophy.move_to(trophy_base)
+            trophy_pulse.set_opacity(0.0)
+            for st_, sp_, sph_, sw_ in t_sparkles:
+                st_.set_opacity(0.0)
+        else:
+            trophy.set_opacity(_w(t, ta, ta + 0.14))
+            pop = max(0.03, min(1.22, _over(t, ta, ta + 0.46)))
+            trophy.scale_to_fit_width(max(0.03, trophy_w0 * pop))
+            trophy.move_to(trophy_base + UP * (0.08 * math.sin(t * 3.1)))
+            if 0.0 < t - ta < 0.6:
+                pu = (t - ta) / 0.6
+                trophy_pulse.scale_to_fit_width(1.3 * (1.0 + 1.4 * ease(pu)))
+                trophy_pulse.set_opacity((1.0 - pu) * 0.85)
+            else:
+                trophy_pulse.set_opacity(0.0)
+            for st_, sp_, sph_, sw_ in t_sparkles:
+                tw = 0.5 + 0.5 * math.sin((t - ta) * 7.0 + sph_)
+                st_.set_opacity(_w(t, ta + 0.25, ta + 0.5) * tw)
+                st_.scale_to_fit_width(max(0.02, sw_ * (0.45 + 0.55 * tw)))
+                st_.move_to(sp_ + UP * 0.05 * math.sin(t * 2.4 + sph_))
+
+        # ---------- RIGHT: confetti ----------
+        for cf in conf:
+            piece = cf["m"]
+            dt_ = t - cf["t0"]
+            if dt_ <= 0:
+                piece.set_opacity(0.0)
+                continue
+            y = 4.25 - ((dt_ * cf["vy"]) % 8.0)
+            x = cf["x0"] + cf["amp"] * math.sin(cf["fr"] * dt_ + cf["ph"])
+            ang = cf["rot"] * dt_
+            piece.rotate(ang - cf["last"], about_point=piece.get_center())
+            cf["last"] = ang
+            piece.move_to([x, y, 0.0])
+            piece.set_opacity(_w(dt_, 0.0, 0.12) * (1.0 - 0.8 * _w(y, -3.9, -4.2)))
+
+    g.add_updater(scene_upd)
+    return g
+
+
 def build_beat(seconds, tracker, cfg):
     style = cfg["style"]
     font = style.get("font", "DejaVu Sans")
@@ -3112,6 +3941,8 @@ def build_beat(seconds, tracker, cfg):
         return make_rivalpath_scene(seconds, tracker, cfg)
     if _nums and min(_nums) >= 59 and max(_nums) <= 66:
         return make_winnerpress_scene(seconds, tracker, cfg)
+    if _nums and min(_nums) >= 67 and max(_nums) <= 77:
+        return make_chance_vs_skill_scene(seconds, tracker, cfg)
     chars = _chars_from(seconds)
     st0 = seconds[0].get("state", {})
 
