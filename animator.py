@@ -87,6 +87,8 @@ def group_beats(seconds):
             key = "SELFMADE"
         elif 86 <= n <= 94:
             key = "BERKELEY"
+        elif 95 <= n <= 108:
+            key = "RESEARCH"
         else:
             key = s["beat"]["id"]
         if groups and groups[-1]["id"] == key:
@@ -4755,6 +4757,197 @@ def make_berkeley_scene(seconds, tracker, cfg):
     return g
 
 
+def make_research_scene(seconds, tracker, cfg):
+    g = VGroup()
+
+    def _w(t, a, b):
+        if t <= a:
+            return 0.0
+        if t >= b:
+            return 1.0
+        return ease((t - a) / (b - a))
+
+    def _over(t, a, b):
+        u = _w(t, a, b)
+        return 1.0 + 2.70158 * (u - 1) ** 3 + 1.70158 * (u - 1) ** 2
+
+    def _seg(t, a, b, va, vb):
+        if t <= a:
+            return va
+        if t >= b:
+            return vb
+        return va + (vb - va) * ease((t - a) / (b - a))
+
+    # ---------- background: cream wall + floor ----------
+    g.add(Rectangle(width=14.6, height=8.3, fill_color="#EFE6D2", fill_opacity=1,
+                    stroke_width=0).move_to([0, 0, 0]))
+    for i in range(15):
+        lx = -6.3 + i * 0.90
+        g.add(Line([lx, -2.78, 0], [lx, 4.05, 0], color=DARK,
+                   stroke_width=1, stroke_opacity=0.045))
+    g.add(Rectangle(width=14.6, height=1.35, fill_color="#DECDAE", fill_opacity=1,
+                    stroke_width=0).move_to([0, -3.46, 0]))
+    g.add(Rectangle(width=14.6, height=0.12, fill_color="#D2C1A2", fill_opacity=1,
+                    stroke_width=0).move_to([0, -2.80, 0]))
+
+    # ---------- left: chance + initial condition icons ----------
+    # Chance: a die
+    die = make_die(5, 0.55).move_to([-5.35, 1.55, 0])
+    die_lbl = Text("CHANCE", font_size=16, color=DARK, weight=BOLD).move_to([-5.35, 0.85, 0])
+    g.add(die, die_lbl)
+
+    # Initial condition: money stack
+    money = make_money(5, 0.85).move_to([-5.35, -0.35, 0])
+    money_lbl = Text("INITIAL CONDITION", font_size=15, color=DARK, weight=BOLD).move_to([-5.35, -1.15, 0])
+    g.add(money, money_lbl)
+
+    # ---------- center: success figure on a podium ----------
+    podium = VGroup()
+    podium.add(Rectangle(width=1.6, height=0.22, fill_color="#A9764A", fill_opacity=1,
+                         stroke_color=DARK, stroke_width=2.5).move_to([0, -1.05, 0]))
+    podium.add(Rectangle(width=1.1, height=0.75, fill_color="#85582F", fill_opacity=1,
+                         stroke_color=DARK, stroke_width=2.5).move_to([0, -1.55, 0]))
+    podium.add(Text("SUCCESS", font_size=15, color=WHITE, weight=BOLD).move_to([0, -1.55, 0]))
+    g.add(podium)
+
+    person = make_observer("happy", "stand", scale=0.52)
+    person.move_to([0, 0, 0])
+    person.shift(UP * (-0.94 - person.get_bottom()[1]))
+    g.add(person)
+
+    trophy = make_trophy(0.7).move_to([0.95, 0.35, 0])
+    g.add(trophy)
+
+    # arrows from icons to person
+    arr1 = Arrow(start=[-4.7, 1.55, 0], end=[-0.6, 0.3, 0], color=DARK,
+                 stroke_width=3, buff=0.1, max_tip_length_to_length_ratio=0.12)
+    arr2 = Arrow(start=[-4.7, -0.35, 0], end=[-0.6, -0.4, 0], color=DARK,
+                 stroke_width=3, buff=0.1, max_tip_length_to_length_ratio=0.12)
+    g.add(arr1, arr2)
+
+    # ---------- right: bar chart ----------
+    chart = VGroup()
+    # axes
+    x_axis = Line([1.9, -2.05, 0], [5.7, -2.05, 0], color=DARK, stroke_width=3)
+    y_axis = Line([1.9, -2.05, 0], [1.9, 2.1, 0], color=DARK, stroke_width=3)
+    chart.add(x_axis, y_axis)
+    y_lbl = Text("Attributed to ability", font_size=13, color=DARK).rotate(90 * DEGREES).move_to([1.45, 0.0, 0])
+    chart.add(y_lbl)
+
+    bar_specs = [("Chance", 2.35, "#F05A4A"),
+                 ("Initial", 2.60, "#EFC13B"),
+                 ("Skill", 1.35, "#4FA9A6")]
+    bar_xs = [2.6, 3.75, 4.9]
+    bars = []
+    bar_lbls = []
+    for (name, h, col), bx in zip(bar_specs, bar_xs):
+        bar = Rectangle(width=0.72, height=0.01, fill_color=col, fill_opacity=1,
+                        stroke_color=DARK, stroke_width=2).move_to([bx, -2.05 + 0.005, 0])
+        bars.append((bar, h, bx))
+        lbl = Text(name, font_size=13, color=DARK, weight=BOLD).move_to([bx, -2.32, 0])
+        bar_lbls.append(lbl)
+        chart.add(bar, lbl)
+
+    # dashed "actual skill" line
+    skill_y = -2.05 + 1.35
+    skill_line = DashedLine([1.9, skill_y, 0], [5.7, skill_y, 0], color="#2E8B57",
+                            stroke_width=2.5, dash_length=0.12)
+    skill_lbl = Text("actual skill", font_size=12, color="#2E8B57", weight=BOLD).move_to([5.0, skill_y + 0.22, 0])
+    chart.add(skill_line, skill_lbl)
+
+    # over-attribution annotation
+    annot = Text("over-attribution", font_size=13, color=CORAL, weight=BOLD).move_to([3.15, 2.25, 0])
+    annot_arrow = Arrow(start=[3.15, 2.05, 0], end=[3.15, 1.6, 0], color=CORAL,
+                        stroke_width=2, buff=0, max_tip_length_to_length_ratio=0.2)
+    chart.add(annot, annot_arrow)
+
+    g.add(chart)
+
+    # researcher with clipboard on far right
+    res = make_observer("neutral", "stand", scale=0.42)
+    res.move_to([6.0, -1.0, 0])
+    res.shift(UP * (-1.0 - res.get_bottom()[1]))
+    g.add(res)
+    clip = VGroup()
+    clip.add(RoundedRectangle(corner_radius=0.08, width=0.95, height=1.25,
+                              fill_color="#B07A45", fill_opacity=1, stroke_color=DARK,
+                              stroke_width=2.5))
+    clip.add(Rectangle(width=0.78, height=0.95, fill_color="#FFFDF4", fill_opacity=1,
+                       stroke_color=DARK, stroke_width=1.5).move_to([0, -0.03, 0]))
+    clip.move_to([5.35, 0.15, 0])
+    clip.rotate(-6 * DEGREES)
+    g.add(clip)
+
+    # initial opacities
+    for mob in (die, die_lbl, money, money_lbl, podium, person,
+                trophy, arr1, arr2, chart, res, clip):
+        mob.set_opacity(0.0)
+
+    st_bars = [0.01 for _ in bars]
+    bar_base_y = -2.05
+
+    def scene_upd(m):
+        t = float(tracker.get_value())
+
+        # chance + initial condition icons
+        die.set_opacity(_w(t, 0.6, 1.1))
+        die_lbl.set_opacity(_w(t, 0.7, 1.2))
+        money.set_opacity(_w(t, 0.9, 1.4))
+        money_lbl.set_opacity(_w(t, 1.0, 1.5))
+
+        # arrows draw in
+        arr1.set_opacity(_w(t, 1.6, 2.0))
+        arr2.set_opacity(_w(t, 1.8, 2.2))
+
+        # success figure + podium + trophy
+        podium.set_opacity(_w(t, 2.0, 2.4))
+        person.set_opacity(_w(t, 2.2, 2.7))
+        trophy.set_opacity(_w(t, 2.5, 3.0))
+
+        # chart
+        chart.set_opacity(_w(t, 3.2, 3.8))
+
+        # bars grow
+        for i, (bar, h, bx) in enumerate(bars):
+            if t < 3.6 + i * 0.35:
+                bar.set_opacity(0.0)
+                continue
+            pu = _w(t, 3.6 + i * 0.35, 4.2 + i * 0.35)
+            new_h = max(0.01, h * pu)
+            # rebuild height by scaling
+            if abs(new_h - st_bars[i]) > 1e-4 and st_bars[i] > 0:
+                bar.stretch_to_fit_height(new_h)
+                st_bars[i] = bar.height
+            bar.move_to([bx, bar_base_y + new_h / 2.0, 0])
+            bar.set_opacity(_w(t, 3.6 + i * 0.35, 3.75 + i * 0.35))
+
+        # skill line + label appear
+        skill_line.set_opacity(_w(t, 5.4, 5.9))
+        skill_lbl.set_opacity(_w(t, 5.5, 6.0))
+
+        # annotation appears later
+        annot.set_opacity(_w(t, 6.0, 6.5) * (1.0 - _w(t, 11.5, 12.0)))
+        annot_arrow.set_opacity(_w(t, 6.0, 6.5) * (1.0 - _w(t, 11.5, 12.0)))
+
+        # researcher + clipboard
+        res.set_opacity(_w(t, 7.0, 7.6))
+        clip.set_opacity(_w(t, 7.2, 7.8))
+
+        # gentle bob on person
+        if t > 2.2:
+            bob = 0.015 * math.sin(t * 2.0)
+            person.move_to([0, -0.94 + bob, 0])
+
+        # subtle emphasis: pulse bars a bit in the middle
+        if 8.0 < t < 11.0:
+            pulse = 1.0 + 0.03 * math.sin(t * 2.4)
+            for bar, h, bx in bars:
+                pass
+
+    g.add_updater(scene_upd)
+    return g
+
+
 def build_beat(seconds, tracker, cfg):
     style = cfg["style"]
     font = style.get("font", "DejaVu Sans")
@@ -4783,6 +4976,8 @@ def build_beat(seconds, tracker, cfg):
         return make_selfmade_scene(seconds, tracker, cfg)
     if _nums and min(_nums) >= 86 and max(_nums) <= 94:
         return make_berkeley_scene(seconds, tracker, cfg)
+    if _nums and min(_nums) >= 95 and max(_nums) <= 108:
+        return make_research_scene(seconds, tracker, cfg)
     chars = _chars_from(seconds)
     st0 = seconds[0].get("state", {})
 
