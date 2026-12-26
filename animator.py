@@ -87,8 +87,10 @@ def group_beats(seconds):
             key = "SELFMADE"
         elif 86 <= n <= 94:
             key = "BERKELEY"
-        elif 95 <= n <= 108:
+        elif 95 <= n <= 107:
             key = "RESEARCH"
+        elif 108 <= n <= 116:
+            key = "EXPERIMENT"
         else:
             key = s["beat"]["id"]
         if groups and groups[-1]["id"] == key:
@@ -4948,6 +4950,113 @@ def make_research_scene(seconds, tracker, cfg):
     return g
 
 
+def make_experiment_scene(seconds, tracker, cfg):
+    g = VGroup()
+
+    def _w(t, a, b):
+        if t <= a:
+            return 0.0
+        if t >= b:
+            return 1.0
+        return ease((t - a) / (b - a))
+
+    def _over(t, a, b):
+        u = _w(t, a, b)
+        return 1.0 + 2.70158 * (u - 1) ** 3 + 1.70158 * (u - 1) ** 2
+
+    def _seg(t, a, b, va, vb):
+        if t <= a:
+            return va
+        if t >= b:
+            return vb
+        return va + (vb - va) * ease((t - a) / (b - a))
+
+    # ---------- background: cream wall + floor ----------
+    g.add(Rectangle(width=14.6, height=8.3, fill_color="#EFE6D2", fill_opacity=1,
+                    stroke_width=0).move_to([0, 0, 0]))
+    for i in range(15):
+        lx = -6.3 + i * 0.90
+        g.add(Line([lx, -2.78, 0], [lx, 4.05, 0], color=DARK,
+                   stroke_width=1, stroke_opacity=0.045))
+    g.add(Rectangle(width=14.6, height=1.35, fill_color="#DECDAE", fill_opacity=1,
+                    stroke_width=0).move_to([0, -3.46, 0]))
+    g.add(Rectangle(width=14.6, height=0.12, fill_color="#D2C1A2", fill_opacity=1,
+                    stroke_width=0).move_to([0, -2.80, 0]))
+
+    # ---------- left: simple Monopoly game (mini board) ----------
+    board = make_board(0.3)
+    board.move_to([-5.3, 0.1, 0])
+    board_lbl = Text("Simple Monopoly game", font_size=15, color=DARK, weight=BOLD).move_to([-5.3, -1.05, 0])
+
+    # ---------- center: observer with surprised expression ----------
+    person = make_observer("surprised", "point", scale=0.5)
+    person.move_to([0, 0, 0])
+    person.shift(UP * (-0.94 - person.get_bottom()[1]))
+    ex = Text("!", font_size=42, color=CORAL).move_to([0, 1.35, 0])
+
+    # ---------- right: bar chart, Monopoly vs Experiment ----------
+    chart = VGroup()
+    x_axis = Line([1.8, -2.05, 0], [5.7, -2.05, 0], color=DARK, stroke_width=3)
+    y_axis = Line([1.8, -2.05, 0], [1.8, 1.5, 0], color=DARK, stroke_width=3)
+    chart.add(x_axis, y_axis)
+    y_lbl = Text("Result", font_size=13, color=DARK).rotate(90 * DEGREES).move_to([1.45, 0.0, 0])
+    chart.add(y_lbl)
+
+    bar_specs = [("Monopoly", 0.9, BLUE),
+                 ("Experiment", 3.4, CORAL)]
+    bar_xs = [2.6, 4.2]
+    bars = []
+    for (name, h, col), bx in zip(bar_specs, bar_xs):
+        bar = Rectangle(width=0.72, height=0.01, fill_color=col, fill_opacity=1,
+                        stroke_color=DARK, stroke_width=2).move_to([bx, -2.05 + 0.005, 0])
+        bars.append((bar, h, bx))
+        lbl = Text(name, font_size=13, color=DARK, weight=BOLD).move_to([bx, -2.32, 0])
+        chart.add(bar, lbl)
+
+    # arrow from the Monopoly bar top up to the Experiment bar top
+    arr = Arrow(start=[2.6, -2.05 + 0.9, 0], end=[4.2, -2.05 + 3.4, 0],
+                 color=CORAL, stroke_width=3, buff=0.1, max_tip_length_to_length_ratio=0.12)
+    chart.add(arr)
+    g.add(board, board_lbl, person, ex, chart)
+
+    # initial opacities
+    for mob in (board, board_lbl, person, ex, chart):
+        mob.set_opacity(0.0)
+
+    st_bars = [0.01 for _ in bars]
+    bar_base_y = -2.05
+
+    def scene_upd(m):
+        t = float(tracker.get_value())
+
+        # board + label
+        board.set_opacity(_w(t, 0.5, 1.3))
+        board_lbl.set_opacity(_w(t, 0.6, 1.5))
+        # observer + exclamation
+        person.set_opacity(_w(t, 0.9, 1.7))
+        ex.set_opacity(_w(t, 1.0, 1.9))
+        # chart
+        chart.set_opacity(_w(t, 1.2, 2.0))
+        # bars grow
+        for i, (bar, h, bx) in enumerate(bars):
+            start = 2.1 + i * 0.35
+            if t < start:
+                bar.set_opacity(0.0)
+                continue
+            pu = _w(t, start, start + 0.45)
+            new_h = max(0.01, h * pu)
+            if abs(new_h - st_bars[i]) > 1e-4 and st_bars[i] > 0:
+                bar.stretch_to_fit_height(new_h)
+                st_bars[i] = bar.height
+            bar.move_to([bx, bar_base_y + new_h / 2.0, 0])
+            bar.set_opacity(_w(t, start, start + 0.45))
+        # arrow
+        arr.set_opacity(_w(t, 2.9, 3.3))
+
+    g.add_updater(scene_upd)
+    return g
+
+
 def build_beat(seconds, tracker, cfg):
     style = cfg["style"]
     font = style.get("font", "DejaVu Sans")
@@ -4976,8 +5085,10 @@ def build_beat(seconds, tracker, cfg):
         return make_selfmade_scene(seconds, tracker, cfg)
     if _nums and min(_nums) >= 86 and max(_nums) <= 94:
         return make_berkeley_scene(seconds, tracker, cfg)
-    if _nums and min(_nums) >= 95 and max(_nums) <= 108:
+    if _nums and min(_nums) >= 95 and max(_nums) <= 107:
         return make_research_scene(seconds, tracker, cfg)
+    if _nums and min(_nums) >= 108 and max(_nums) <= 116:
+        return make_experiment_scene(seconds, tracker, cfg)
     chars = _chars_from(seconds)
     st0 = seconds[0].get("state", {})
 
