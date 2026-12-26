@@ -1,0 +1,5 @@
+# Rendered outputs and intermediate files for the paper-style version
+output/
+media_render/
+assets/
+render_log.txt

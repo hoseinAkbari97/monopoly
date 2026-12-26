@@ -1,0 +1,45 @@
+{
+  "project": "monopoly-part1-paper",
+  "audio": "part-1.wav",
+  "seconds_dir": "scenes/seconds",
+  "output": "paper_style/output/final_video_paper.mp4",
+  "media_dir": "paper_style/media_render",
+  "quality": {
+    "name": "max",
+    "width": 3840,
+    "height": 2160,
+    "fps": 30
+  },
+  "presets": {
+    "preview": {
+      "width": 1280,
+      "height": 720,
+      "fps": 30
+    },
+    "high": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30
+    },
+    "max": {
+      "width": 3840,
+      "height": 2160,
+      "fps": 30
+    }
+  },
+  "style": {
+    "background": "#3E96D2",
+    "paper_texture": true,
+    "shadow": true,
+    "outline_scale": 1.0,
+    "caption_size": 26,
+    "font": "DejaVu Sans",
+    "wall": "#3E96D2",
+    "floor": "#2D7CB3"
+  },
+  "ffmpeg": {
+    "audio_bitrate": "320k",
+    "video_codec": "libx264",
+    "crf": "15"
+  }
+}
