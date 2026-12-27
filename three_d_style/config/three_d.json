@@ -1,0 +1,45 @@
+{
+  "project": "monopoly-part1-3d",
+  "audio": "part-1.wav",
+  "seconds_dir": "scenes/seconds",
+  "output": "three_d_style/output/final_video_3d.mp4",
+  "media_dir": "three_d_style/media_render",
+  "quality": {
+    "name": "max",
+    "width": 2560,
+    "height": 1440,
+    "fps": 30
+  },
+  "presets": {
+    "preview": {
+      "width": 1280,
+      "height": 720,
+      "fps": 30
+    },
+    "high": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30
+    },
+    "max": {
+      "width": 2560,
+      "height": 1440,
+      "fps": 30
+    }
+  },
+  "style": {
+    "background": "#DCC8A2",
+    "paper_texture": false,
+    "shadow": true,
+    "outline_scale": 1.0,
+    "caption_size": 26,
+    "font": "DejaVu Sans",
+    "wall": "#DCC8A2",
+    "floor": "#B1814F"
+  },
+  "ffmpeg": {
+    "audio_bitrate": "320k",
+    "video_codec": "libx264",
+    "crf": "15"
+  }
+}

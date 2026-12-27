@@ -1,0 +1,6 @@
+# Rendered outputs and intermediate files for the 3D-style version
+output/
+media_render/
+assets/
+render_log.txt
+__pycache__/
