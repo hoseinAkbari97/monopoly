@@ -1,12 +1,12 @@
 """paper_style/compose_paper.py
 
-Composites the transparent Manim foreground (qtrle .mov with alpha; every shape
-already carries its own paper/felt texture from paper_render.py) onto the
-painted sky-blue wooden board with:
+Composites the transparent Manim foreground (flat filled shapes with thin
+dark-brown ink outlines, like the reference character sheet) onto the warm
+cream paper sheet with:
 
-  * a soft drop shadow generated from the foreground alpha (cut-paper depth)
+  * a small, tight, low-opacity shadow (thin cut-paper lift, no heavy depth)
   * a very light paper grain multiply over the whole frame
-  * a gentle colour grade and slight sharpening
+  * a gentle warm grade
   * the narration audio
 and writes the final H.264 MP4.
 """
@@ -26,34 +26,33 @@ def compose(fg_video, audio_path, out_path, width, height, fps=30, crf="15",
 
     bg_png, tex_png = ensure_assets(width, height)
 
-    # shadow size scales with resolution (looks like sample2.jpg)
-    sigma = max(3.5, width / 340.0)
-    dx = max(3, round(width / 330.0))
-    dy = max(4, round(width / 290.0))
+    # small, tight shadow: the pieces look cut from paper, not floating
+    sigma = max(2.0, width / 720.0)
+    dx = max(2, round(width / 640.0))
+    dy = max(3, round(width / 560.0))
 
     # Shadow colour: warm dark ink brown
-    SHADOW_COLOR = "0x2B1E13"
+    SHADOW_COLOR = "0x3A2A1D"
 
     filter_complex = (
         # ---- foreground -> original + alpha mask ----
         f"[1:v]format=rgba,split=2[fg][fga];"
         f"[fga]alphaextract,gblur=sigma={sigma:.1f}:steps=2,format=gray,"
-        f"geq=lum='p(X,Y)*0.52'[smask];"
+        f"geq=lum='p(X,Y)*0.22'[smask];"
         # ---- solid shadow colour with blurred alpha ----
         f"color=c={SHADOW_COLOR}:s={width}x{height}:r={fps},format=rgb24[shcol];"
         f"[shcol][smask]alphamerge[shadow];"
-        # ---- board -> shadow -> foreground ----
+        # ---- paper -> shadow -> foreground ----
         f"[0:v]format=rgb24[bg];"
         f"[bg][shadow]overlay=x={dx}:y={dy}:format=auto:shortest=1[t1];"
         f"[t1][fg]overlay=x=0:y=0:format=auto:shortest=1[t2];"
         # ---- very light paper grain over the whole frame ----
         f"[2:v]format=rgb24[tex];"
         f"[t2]format=rgb24[base];"
-        f"[base][tex]blend=all_mode=multiply:all_opacity=0.30:shortest=1,"
+        f"[base][tex]blend=all_mode=multiply:all_opacity=0.22:shortest=1,"
         f"format=gbrp,"
-        # ---- grade: warm contrast, saturation, light sharpen ----
-        f"eq=contrast=1.05:saturation=1.10:brightness=0.004,"
-        f"unsharp=5:5:0.35:5:5:0.0,"
+        # ---- gentle warm grade ----
+        f"eq=contrast=1.02:saturation=1.04:brightness=0.002,"
         f"format=yuv420p[v]"
     )
 
@@ -89,7 +88,7 @@ if __name__ == "__main__":
     p.add_argument("fg")
     p.add_argument("audio")
     p.add_argument("out")
-    p.add_argument("--width", type=int, default=3840)
-    p.add_argument("--height", type=int, default=2160)
+    p.add_argument("--width", type=int, default=2560)
+    p.add_argument("--height", type=int, default=1440)
     args = p.parse_args()
     raise SystemExit(0 if compose(args.fg, args.audio, args.out, args.width, args.height) else 1)

@@ -1,13 +1,15 @@
 # Paper-Cutout Style Video (seconds 0-116)
 
 A second version of the Monopoly documentary animation (narration seconds 0-116)
-in the handmade paper-collage style of `sample2.jpg`.
+in the flat paper-cutout style of the reference character sheet:
+warm cream paper backdrop, flat cut-paper fills, thin dark-brown ink outlines,
+and simple puppet characters with pivot joints.
 
 - Same `scenes/seconds/second_000.json` ... `second_116.json`
 - Same `part-1.wav` narration
 - Same scenes, elements, layout and animation as the main video
-- New visual style: layered felt / corrugated paper / woven cloth / painted paper
-  cutouts on a painted sky-blue wooden board
+- New visual style: flat paper pieces on cream paper (no heavy textures,
+  no bulky outlines, no deep shadows)
 - Separate code: nothing in the main project files is changed
 
 ## Output
@@ -23,33 +25,21 @@ in the handmade paper-collage style of `sample2.jpg`.
 ## How the style is made
 
 1. `animator_paper.py` is a separate copy of `animator.py` with:
-   - the paper-collage colour palette sampled from `sample2.jpg`
-     (crimson felt, mustard, olive green, cream/kraft papers, terracotta skin,
-     ink-brown edges, painted sky-blue board)
-   - `build_background()` draws the same room elements (floor strip,
-     baseboard/corner lines, lamp, scattered papers) as cut paper, without
-     the full-frame wall so the board shows behind them
-   - `config.transparent = True`: Manim writes a transparent foreground
-     (qtrle `.mov` with alpha)
-2. `paper_render.py` patches the Cairo camera while Manim renders, so the
-   collage look is built into every shape:
-   - every filled shape is filled with a real material texture chosen from its
-     colour: felt (reds, dark pieces), corrugated/ribbed paper (mustard, yellow,
-     brown cardboard), knit paper (cream/white), woven cloth (tan/blue),
-     embossed paper towel (whites), painted paper (greens/olive/blues) and
-     kraft paper (tan/brown wrappers)
-   - the thick dark cartoon outline on filled pieces is replaced by a thin,
-     darker shade of the piece's own paper colour; small drawn features
-     (glasses, pupils, text) keep their ink lines
-   - shape edges get a small smooth hand-cut wobble
-   Textures are clipped exactly to each shape, move and rotate with it, and
-   stay sharp at any resolution.
-3. `paper_assets.py` generates the procedural backdrop: bright sky-blue painted
-   wooden board with fine horizontal grain and brushed variation, plus a light
-   paper-grain overlay.
-4. `compose_paper.py` composites the foreground over the board with a soft
-   drop shadow from the foreground alpha, a light paper-grain multiply, a
-   gentle grade/sharpen and the narration audio.
+   - the flat palette from the reference sheet: cream paper `#F5EDD9`,
+     ink brown `#3A2A1D`, coral red `#E2533C`, mustard yellow `#F0B233`,
+     teal `#4E9BAA`, blue `#2F62A6`, soft tan skin `#F1C18C`
+   - characters drawn as clean paper puppets: round head, hair curl,
+     round glasses, two-colour vest with lapels, teal shirt and shorts,
+     dark stick limbs, red / yellow pivot dots at every hinge
+   - `build_background()` draws the room elements (floor strip, baseboard,
+     corner line, lamp, scattered papers) as flat cut paper on cream
+2. `paper_render.py` keeps every shape flat with its thin ink outline
+   (same `install()` API as before, now a no-op).
+3. `paper_assets.py` generates the cream paper backdrop with very light
+   mottle and fibre, plus a light paper-grain overlay.
+4. `compose_paper.py` composites the foreground over the paper sheet with a
+   small, tight, low-opacity shadow, a light paper-grain multiply, a gentle
+   warm grade and the narration audio.
 
 ## Run
 
@@ -70,9 +60,9 @@ python3 paper_style/paper_assets.py 2560 1440
 ```
 paper_style/
 ├── animator_paper.py     # paper-style renderer (copy of animator.py, styled)
-├── paper_render.py       # per-shape paper/felt/cloth textures + cut edges
-├── compose_paper.py      # board + drop shadow + light grain + audio mux
-├── paper_assets.py       # procedural wood board and paper grain generator
+├── paper_render.py       # flat-fill switch (no shape patching any more)
+├── compose_paper.py      # paper sheet + tight shadow + light grain + audio mux
+├── paper_assets.py       # procedural cream paper sheet and grain generator
 ├── config/paper.json     # resolution presets and style settings
 ├── assets/               # generated textures (created on first render)
 ├── media_render/         # Manim work folder (intermediate)

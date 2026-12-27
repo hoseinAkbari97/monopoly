@@ -29,30 +29,30 @@ def load_config(path=DEFAULT_CONFIG):
         return json.load(f)
 
 
-# ---- paper-cutout palette (sampled from sample2.jpg) ----
-# red felt, mustard felt, olive green bark, cream/beige papers,
-# terracotta skin, dark ink-brown edges, painted sky-blue wood board.
-CREAM = "#E9E0CC"
-PEACH = "#CE8862"
-PEACH_2 = "#C27B56"
-DARK = "#2A1D13"
-CORAL = "#B22B2E"
-MUSTARD = "#D6A93B"
-TEAL = "#6C7C3B"
-BLUE = "#3E6E9E"
-GOLD = "#D6A93B"
-GOLD_DARK = "#A87E24"
-GREEN = "#477234"
-BOARD_TAN = "#C8B38A"
+# ---- flat paper-cutout palette (sampled from the reference sheet) ----
+# warm cream paper, dark-brown ink outlines, flat cut-paper fills:
+# coral red, mustard yellow, teal, blue, soft tan skin.
+CREAM = "#F1E6CC"
+PEACH = "#F1C18C"
+PEACH_2 = "#E4A97A"
+DARK = "#3A2A1D"
+CORAL = "#E2533C"
+MUSTARD = "#F0B233"
+TEAL = "#4E9BAA"
+BLUE = "#2F62A6"
+GOLD = "#F0B233"
+GOLD_DARK = "#C98A1C"
+GREEN = "#4E8F52"
+BOARD_TAN = "#EADFC4"
 SKIN = PEACH
-SKIN_SHADOW = "#AD6B49"
-CHEEK = "#C86A54"
-LIGHT_CREAM = "#F2E9D6"
-WALL_TEAL = "#3E96D2"
-FLOOR_TEAL = "#2D7CB3"
-WOOD = "#8A5A32"
-WOOD_DARK = "#4E3520"
-WHITE = "#F2EAD8"
+SKIN_SHADOW = "#D69A6B"
+CHEEK = "#E88870"
+LIGHT_CREAM = "#FBF6E7"
+WALL_TEAL = "#F5EDD9"
+FLOOR_TEAL = "#E6D8BA"
+WOOD = "#B98A5E"
+WOOD_DARK = "#6B4A2E"
+WHITE = "#FBF6E7"
 
 
 def load_seconds(seconds_dir):
@@ -196,536 +196,317 @@ def _spiral(cx, cy, turns=2.4, steps=120, r0=0.03, r1=0.17):
     return m
 
 
-def make_observer(expression="neutral", pose="stand", scale=1.0):
+# ---- characters: clean flat paper-puppet style (reference sheet) ----
+# Round head, spiral hair curl, big round glasses, two-colour vest with
+# lapels, teal shirt and shorts, dark stick limbs, red / yellow pivot joints
+# at every hinge.  The skeleton coordinates are fixed (shoulder, elbow, hip,
+# knee and head pivots are used by the scene animators), only the drawing
+# changes.
+
+_INK = "#3A2A1D"
+_SKIN = "#F1C18C"
+_SKIN_TAN = "#E4A97A"
+_SKIN_BROWN = "#C98A5B"
+_RED = "#E2533C"
+_RED_LIGHT = "#EE7B62"
+_YELLOW = "#F0B233"
+_YELLOW_LIGHT = "#F7CD6B"
+_SHIRT_TEAL = "#4E9BAA"
+_SHORTS_TEAL = "#3E8593"
+_WHITE_PAPER = "#FBF6E7"
+_GLASS_PAPER = "#FBF3E1"
+
+
+def _puppet_hand(pt, s, skin):
+    h = VGroup()
+    px, py = pt
+    h.add(Circle(radius=0.10 * s, fill_color=skin, fill_opacity=1,
+                 stroke_color=_INK, stroke_width=2.2 * s).move_to([px, py, 0]))
+    for k in range(3):
+        f = RoundedRectangle(corner_radius=0.03 * s, width=0.085 * s,
+                             height=0.17 * s, fill_color=skin, fill_opacity=1,
+                             stroke_color=_INK, stroke_width=1.8 * s)
+        f.move_to([px + (k - 1) * 0.075 * s, py - 0.16 * s, 0])
+        h.add(f)
+    return h
+
+
+def _make_puppet(scale=1.0, skin=_SKIN, vest_l=_RED, vest_r=_YELLOW,
+                 lapel_l=_RED_LIGHT, lapel_r=_YELLOW_LIGHT,
+                 shirt=_SHIRT_TEAL, shorts=_SHORTS_TEAL, hair="curl",
+                 glasses=True, moustache=False, expression="neutral",
+                 pose="stand"):
     g = VGroup()
     s = scale
-    outline = 3.2
-    skin = PEACH
+    ink = _INK
+    ow = 2.8 * s          # ink outline width
+    limb_w = 13 * s       # stick limb width
 
-    # shadow
-    shadow = Ellipse(width=1.9 * s, height=0.22 * s, fill_color=DARK,
-                     fill_opacity=0.12, stroke_width=0).move_to([0, -2.78 * s, 0])
+    # soft contact shadow under the feet (very light, flat look)
+    shadow = Ellipse(width=1.6 * s, height=0.16 * s, fill_color=ink,
+                     fill_opacity=0.10, stroke_width=0).move_to([0, -2.80 * s, 0])
 
-    # legs
-    hip_l = (-0.22 * s, -0.95 * s)
-    knee_l = (-0.28 * s, -1.75 * s)
-    ankle_l = (-0.32 * s, -2.5 * s)
+    # ---- legs, shoes, pivot joints ----
+    knee_l, ankle_l = (-0.27 * s, -1.72 * s), (-0.32 * s, -2.47 * s)
+    knee_r, ankle_r = (0.27 * s, -1.72 * s), (0.32 * s, -2.47 * s)
     leg_l = VGroup(
-        Line([hip_l[0], hip_l[1], 0], [knee_l[0], knee_l[1], 0],
-             color=DARK, stroke_width=13 * s),
+        Line([-0.22 * s, -0.95 * s, 0], [knee_l[0], knee_l[1], 0],
+             color=ink, stroke_width=limb_w),
         Line([knee_l[0], knee_l[1], 0], [ankle_l[0], ankle_l[1], 0],
-             color=DARK, stroke_width=13 * s),
+             color=ink, stroke_width=limb_w),
     )
-    hip_r = (0.22 * s, -0.95 * s)
-    knee_r = (0.28 * s, -1.75 * s)
-    ankle_r = (0.32 * s, -2.5 * s)
     leg_r = VGroup(
-        Line([hip_r[0], hip_r[1], 0], [knee_r[0], knee_r[1], 0],
-             color=DARK, stroke_width=13 * s),
+        Line([0.22 * s, -0.95 * s, 0], [knee_r[0], knee_r[1], 0],
+             color=ink, stroke_width=limb_w),
         Line([knee_r[0], knee_r[1], 0], [ankle_r[0], ankle_r[1], 0],
-             color=DARK, stroke_width=13 * s),
+             color=ink, stroke_width=limb_w),
     )
-    # joints
-    joint_l = Circle(radius=0.075 * s, fill_color=CORAL, fill_opacity=1,
-                     stroke_color=DARK, stroke_width=2 * s).move_to([knee_l[0], knee_l[1], 0])
-    joint_r = Circle(radius=0.075 * s, fill_color=MUSTARD, fill_opacity=1,
-                     stroke_color=DARK, stroke_width=2 * s).move_to([knee_r[0], knee_r[1], 0])
-    hip_jl = Circle(radius=0.07 * s, fill_color=CORAL, fill_opacity=1,
-                    stroke_color=DARK, stroke_width=2 * s).move_to([hip_l[0], hip_l[1], 0])
-    hip_jr = Circle(radius=0.07 * s, fill_color=MUSTARD, fill_opacity=1,
-                    stroke_color=DARK, stroke_width=2 * s).move_to([hip_r[0], hip_r[1], 0])
+    shoe_l = RoundedRectangle(corner_radius=0.09 * s, width=0.46 * s, height=0.22 * s,
+                              fill_color=ink, fill_opacity=1, stroke_color=ink,
+                              stroke_width=1.5 * s).move_to(
+        [ankle_l[0] - 0.05 * s, -2.58 * s, 0])
+    shoe_r = RoundedRectangle(corner_radius=0.09 * s, width=0.46 * s, height=0.22 * s,
+                              fill_color=ink, fill_opacity=1, stroke_color=ink,
+                              stroke_width=1.5 * s).move_to(
+        [ankle_r[0] + 0.05 * s, -2.58 * s, 0])
 
-    # shoes
-    shoe_l = RoundedRectangle(corner_radius=0.06 * s, width=0.52 * s,
-                              height=0.22 * s, fill_color=DARK,
-                              fill_opacity=1, stroke_width=0).move_to(
-        [ankle_l[0] + 0.05 * s, ankle_l[1] - 0.05 * s, 0])
-    shoe_r = RoundedRectangle(corner_radius=0.06 * s, width=0.52 * s,
-                              height=0.22 * s, fill_color=DARK,
-                              fill_opacity=1, stroke_width=0).move_to(
-        [ankle_r[0] - 0.05 * s, ankle_r[1] - 0.05 * s, 0])
+    def _joint(x, y, color, r):
+        return Circle(radius=r, fill_color=color, fill_opacity=1,
+                      stroke_color=ink, stroke_width=2.2 * s).move_to([x, y, 0])
 
-    # shorts
-    shorts = Polygon(
-        [-0.45 * s, -0.52 * s, 0], [0.45 * s, -0.52 * s, 0],
-        [0.40 * s, -0.95 * s, 0], [-0.40 * s, -0.95 * s, 0],
-        fill_color=TEAL, fill_opacity=1, stroke_color=DARK, stroke_width=2.5 * s,
+    knee_jl = _joint(knee_l[0], knee_l[1], vest_l, 0.080 * s)
+    knee_jr = _joint(knee_r[0], knee_r[1], vest_r, 0.080 * s)
+    hip_jl = _joint(-0.22 * s, -0.66 * s, vest_l, 0.075 * s)
+    hip_jr = _joint(0.22 * s, -0.66 * s, vest_r, 0.075 * s)
+
+    # ---- shorts ----
+    shorts_m = Polygon(
+        [-0.42 * s, -0.46 * s, 0], [0.42 * s, -0.46 * s, 0],
+        [0.36 * s, -0.96 * s, 0], [-0.36 * s, -0.96 * s, 0],
+        fill_color=shorts, fill_opacity=1, stroke_color=ink, stroke_width=2.4 * s,
     )
 
-    # torso / vest
-    vest_l = Polygon(
-        [-0.50 * s, 0.90 * s, 0], [-0.02 * s, 0.90 * s, 0],
-        [-0.05 * s, -0.52 * s, 0], [-0.55 * s, -0.38 * s, 0],
-        fill_color=CORAL, fill_opacity=1, stroke_color=DARK, stroke_width=2.5 * s,
+    # ---- torso: shirt V, two vest panels, lapels, collar, buttons ----
+    shirt_v = Polygon(
+        [-0.22 * s, 0.86 * s, 0], [0.22 * s, 0.86 * s, 0], [0, 0.42 * s, 0],
+        fill_color=shirt, fill_opacity=1, stroke_color=ink, stroke_width=2 * s,
     )
-    vest_r = Polygon(
-        [0.02 * s, 0.90 * s, 0], [0.50 * s, 0.90 * s, 0],
-        [0.55 * s, -0.38 * s, 0], [0.05 * s, -0.52 * s, 0],
-        fill_color=MUSTARD, fill_opacity=1, stroke_color=DARK, stroke_width=2.5 * s,
+    vest_l_p = Polygon(
+        [-0.47 * s, 0.86 * s, 0], [-0.04 * s, 0.86 * s, 0],
+        [-0.06 * s, -0.50 * s, 0], [-0.52 * s, -0.38 * s, 0],
+        fill_color=vest_l, fill_opacity=1, stroke_color=ink, stroke_width=ow,
     )
-    seam = Line([0, 0.90 * s, 0], [-0.01 * s, -0.52 * s, 0],
-                color=DARK, stroke_width=2 * s)
-    # buttons
+    vest_r_p = Polygon(
+        [0.04 * s, 0.86 * s, 0], [0.47 * s, 0.86 * s, 0],
+        [0.52 * s, -0.38 * s, 0], [0.06 * s, -0.50 * s, 0],
+        fill_color=vest_r, fill_opacity=1, stroke_color=ink, stroke_width=ow,
+    )
+    lap_l = Polygon(
+        [-0.42 * s, 0.84 * s, 0], [-0.10 * s, 0.84 * s, 0],
+        [-0.03 * s, 0.52 * s, 0], [-0.34 * s, 0.62 * s, 0],
+        fill_color=lapel_l, fill_opacity=1, stroke_color=ink, stroke_width=1.8 * s,
+    )
+    lap_r = Polygon(
+        [0.10 * s, 0.84 * s, 0], [0.42 * s, 0.84 * s, 0],
+        [0.34 * s, 0.62 * s, 0], [0.03 * s, 0.52 * s, 0],
+        fill_color=lapel_r, fill_opacity=1, stroke_color=ink, stroke_width=1.8 * s,
+    )
+    collar_l = Polygon(
+        [-0.23 * s, 0.86 * s, 0], [-0.02 * s, 0.86 * s, 0], [-0.11 * s, 0.70 * s, 0],
+        fill_color=_WHITE_PAPER, fill_opacity=1, stroke_color=ink, stroke_width=1.8 * s,
+    )
+    collar_r = Polygon(
+        [0.02 * s, 0.86 * s, 0], [0.23 * s, 0.86 * s, 0], [0.11 * s, 0.70 * s, 0],
+        fill_color=_WHITE_PAPER, fill_opacity=1, stroke_color=ink, stroke_width=1.8 * s,
+    )
     buttons = VGroup(*[
-        Circle(radius=0.035 * s, fill_color=DARK, fill_opacity=1, stroke_width=0).move_to(
-            [0.06 * s, (0.55 - i * 0.32) * s, 0]) for i in range(3)])
-    # collar
-    collar_l = Polygon([-0.18 * s, 0.90 * s, 0], [0, 1.02 * s, 0],
-                       [-0.02 * s, 0.88 * s, 0],
-                       fill_color=WHITE if False else "#FFF6E8", fill_opacity=1,
-                       stroke_color=DARK, stroke_width=1.5 * s)
-    collar_r = Polygon([0.18 * s, 0.90 * s, 0], [0, 1.02 * s, 0],
-                       [0.02 * s, 0.88 * s, 0],
-                       fill_color="#FFF6E8", fill_opacity=1,
-                       stroke_color=DARK, stroke_width=1.5 * s)
-    tie_knot = Polygon([0, 0.92 * s, 0], [-0.05 * s, 0.86 * s, 0],
-                       [0, 0.80 * s, 0], [0.05 * s, 0.86 * s, 0],
-                       fill_color=TEAL, fill_opacity=1, stroke_color=DARK,
-                       stroke_width=1.5 * s)
-    tie = Triangle(fill_color=TEAL, fill_opacity=1, stroke_color=DARK,
-                   stroke_width=1.5 * s).scale(0.07 * s).move_to([0, 0.72 * s, 0])
+        Circle(radius=0.036 * s, fill_color=ink, fill_opacity=1, stroke_width=0).move_to(
+            [0.10 * s, (0.34 - i * 0.30) * s, 0]) for i in range(2)])
 
-    # neck
-    neck = Rectangle(width=0.22 * s, height=0.18 * s, fill_color=skin,
-                     fill_opacity=1, stroke_color=DARK, stroke_width=2 * s).move_to(
-        [0, 0.98 * s, 0])
+    neck = Rectangle(width=0.22 * s, height=0.20 * s, fill_color=skin,
+                     fill_opacity=1, stroke_color=ink, stroke_width=2 * s).move_to(
+        [0, 0.96 * s, 0])
 
-    # head
+    # ---- head ----
+    hair_back = VGroup()
+    if hair == "cap":
+        hair_back.add(Circle(radius=0.66 * s, fill_color=ink, fill_opacity=1,
+                             stroke_width=0).move_to([0, 1.62 * s, 0]))
     head = Circle(radius=0.62 * s, fill_color=skin, fill_opacity=1,
-                  stroke_color=DARK, stroke_width=outline * s).move_to([0, 1.52 * s, 0])
-    ear_l = Circle(radius=0.14 * s, fill_color=skin, fill_opacity=1,
-                   stroke_color=DARK, stroke_width=2.5 * s).move_to([-0.60 * s, 1.52 * s, 0])
-    ear_r = Circle(radius=0.14 * s, fill_color=skin, fill_opacity=1,
-                   stroke_color=DARK, stroke_width=2.5 * s).move_to([0.60 * s, 1.52 * s, 0])
+                  stroke_color=ink, stroke_width=ow).move_to([0, 1.52 * s, 0])
+    ear_l = Circle(radius=0.11 * s, fill_color=skin, fill_opacity=1,
+                   stroke_color=ink, stroke_width=ow).move_to([-0.62 * s, 1.50 * s, 0])
+    ear_r = Circle(radius=0.11 * s, fill_color=skin, fill_opacity=1,
+                   stroke_color=ink, stroke_width=ow).move_to([0.62 * s, 1.50 * s, 0])
 
-    # eyebrows
-    eb_l = Line([-0.34 * s, 1.80 * s, 0], [-0.12 * s, 1.84 * s, 0],
-                color=DARK, stroke_width=5 * s)
-    eb_r = Line([0.12 * s, 1.84 * s, 0], [0.34 * s, 1.80 * s, 0],
-                color=DARK, stroke_width=3 * s)
+    hair_front = VGroup()
+    if hair == "curl":
+        curl = _spiral(0.06 * s, 2.28 * s, turns=1.7, steps=80, r0=0.025 * s, r1=0.19 * s)
+        curl.set_color(ink).set_stroke(width=6.5 * s)
+        hair_front.add(curl)
+    elif hair == "cap":
+        # small side fringe so the hair cap reads as hair, not an outline
+        hair_front.add(Ellipse(width=0.56 * s, height=0.22 * s, fill_color=ink,
+                               fill_opacity=1, stroke_width=0).move_to([-0.06 * s, 2.04 * s, 0]))
+    elif hair == "flatcap":
+        cap = Polygon(
+            [-0.56 * s, 1.98 * s, 0], [0.44 * s, 2.08 * s, 0],
+            [0.68 * s, 1.98 * s, 0], [0.34 * s, 1.86 * s, 0],
+            [-0.44 * s, 1.90 * s, 0],
+            fill_color=ink, fill_opacity=1, stroke_color=ink, stroke_width=2 * s,
+        )
+        brim = Line([0.34 * s, 1.90 * s, 0], [0.82 * s, 1.86 * s, 0],
+                    color=ink, stroke_width=7 * s)
+        cap_btn = Circle(radius=0.07 * s, fill_color=vest_r, fill_opacity=1,
+                         stroke_color=ink, stroke_width=1.8 * s).move_to([-0.04 * s, 2.06 * s, 0])
+        hair_front.add(cap, brim, cap_btn)
 
-    # glasses (round, thick, asymmetric lens size)
-    gl = Circle(radius=0.22 * s, fill_color=WHITE, fill_opacity=1,
-                stroke_color=DARK, stroke_width=5 * s).move_to([-0.24 * s, 1.56 * s, 0])
-    gr = Circle(radius=0.18 * s, fill_color=WHITE, fill_opacity=1,
-                stroke_color=DARK, stroke_width=5 * s).move_to([0.22 * s, 1.54 * s, 0])
-    bridge = Line([-0.02 * s, 1.56 * s, 0], [0.04 * s, 1.56 * s, 0],
-                  color=DARK, stroke_width=3 * s)
-    temple_l = Line([-0.46 * s, 1.56 * s, 0], [-0.62 * s, 1.56 * s, 0],
-                    color=DARK, stroke_width=3 * s)
-    temple_r = Line([0.40 * s, 1.54 * s, 0], [0.62 * s, 1.54 * s, 0],
-                    color=DARK, stroke_width=3 * s)
-    # eyes inside lenses
-    eye_l = Circle(radius=0.075 * s, fill_color=DARK, fill_opacity=1,
-                   stroke_width=0).move_to([-0.24 * s, 1.56 * s, 0])
-    eye_r = Circle(radius=0.065 * s, fill_color=DARK, fill_opacity=1,
-                   stroke_width=0).move_to([0.22 * s, 1.54 * s, 0])
-    glint_l = Circle(radius=0.018 * s, fill_color=WHITE, fill_opacity=1,
-                     stroke_width=0).move_to([-0.22 * s, 1.58 * s, 0])
-    glint_r = Circle(radius=0.014 * s, fill_color=WHITE, fill_opacity=1,
-                     stroke_width=0).move_to([0.235 * s, 1.555 * s, 0])
+    eb_l = Line([-0.42 * s, 1.86 * s, 0], [-0.14 * s, 1.90 * s, 0],
+                color=ink, stroke_width=4.5 * s)
+    eb_r = Line([0.14 * s, 1.86 * s, 0], [0.42 * s, 1.90 * s, 0],
+                color=ink, stroke_width=4.5 * s)
 
-    # nose (small triangle)
-    nose = Polygon([0, 1.42 * s, 0], [-0.06 * s, 1.33 * s, 0],
-                   [0.04 * s, 1.33 * s, 0],
-                   fill_color=skin, fill_opacity=1, stroke_color=DARK,
-                   stroke_width=2 * s)
+    eye_group = VGroup()
+    face_feat = VGroup()
+    if glasses:
+        lens_fill = _GLASS_PAPER
+        gl = Circle(radius=0.245 * s, fill_color=lens_fill, fill_opacity=1,
+                    stroke_color=ink, stroke_width=4.6 * s).move_to([-0.26 * s, 1.55 * s, 0])
+        gr = Circle(radius=0.245 * s, fill_color=lens_fill, fill_opacity=1,
+                    stroke_color=ink, stroke_width=4.6 * s).move_to([0.26 * s, 1.55 * s, 0])
+        bridge = Line([-0.02 * s, 1.60 * s, 0], [0.02 * s, 1.60 * s, 0],
+                      color=ink, stroke_width=4.6 * s)
+        temple_l = Line([-0.50 * s, 1.58 * s, 0], [-0.63 * s, 1.56 * s, 0],
+                        color=ink, stroke_width=4 * s)
+        temple_r = Line([0.50 * s, 1.58 * s, 0], [0.63 * s, 1.56 * s, 0],
+                        color=ink, stroke_width=4 * s)
+        face_feat.add(gl, gr, bridge, temple_l, temple_r)
+        for (ex, ey) in ((-0.26, 1.55), (0.26, 1.55)):
+            pup = Circle(radius=0.068 * s, fill_color=ink, fill_opacity=1,
+                         stroke_width=0).move_to([ex * s, ey * s, 0])
+            glint = Circle(radius=0.018 * s, fill_color=_WHITE_PAPER, fill_opacity=1,
+                           stroke_width=0).move_to([(ex + 0.025) * s, (ey + 0.03) * s, 0])
+            eye_group.add(pup, glint)
+    else:
+        for ex in (-0.24, 0.24):
+            white = Ellipse(width=0.22 * s, height=0.24 * s, fill_color=_WHITE_PAPER,
+                            fill_opacity=1, stroke_color=ink,
+                            stroke_width=2.2 * s).move_to([ex * s, 1.58 * s, 0])
+            face_feat.add(white)
+            pup = Circle(radius=0.062 * s, fill_color=ink, fill_opacity=1,
+                         stroke_width=0).move_to([ex * s, 1.57 * s, 0])
+            glint = Circle(radius=0.016 * s, fill_color=_WHITE_PAPER, fill_opacity=1,
+                           stroke_width=0).move_to([(ex + 0.022) * s, 1.60 * s, 0])
+            eye_group.add(pup, glint)
 
-    # mouth
+    # small dark triangle nose
+    nose = Polygon([-0.055 * s, 1.40 * s, 0], [0.055 * s, 1.40 * s, 0],
+                   [0, 1.28 * s, 0],
+                   fill_color=ink, fill_opacity=1, stroke_color=ink,
+                   stroke_width=1 * s)
+
+    if moustache:
+        stache = VGroup(
+            Ellipse(width=0.20 * s, height=0.09 * s, fill_color=ink, fill_opacity=1,
+                    stroke_width=0).move_to([-0.10 * s, 1.28 * s, 0]),
+            Ellipse(width=0.20 * s, height=0.09 * s, fill_color=ink, fill_opacity=1,
+                    stroke_width=0).move_to([0.10 * s, 1.28 * s, 0]),
+        )
+    else:
+        stache = VGroup()
+
+    mouth_y = 1.10 * s if moustache else 1.18 * s
     if expression == "happy":
-        mouth = Arc(radius=0.14 * s, start_angle=PI, angle=-PI, color=DARK,
-                    stroke_width=6 * s).move_to([0, 1.28 * s, 0])
+        mouth = Arc(radius=0.13 * s, start_angle=PI, angle=-PI, color=ink,
+                    stroke_width=5 * s).move_to([0, mouth_y + 0.05 * s, 0])
     elif expression == "surprised":
-        mouth = Circle(radius=0.06 * s, fill_color=DARK, fill_opacity=1,
-                       stroke_width=0).move_to([0, 1.30 * s, 0])
+        mouth = Circle(radius=0.055 * s, fill_color=ink, fill_opacity=1,
+                       stroke_width=0).move_to([0, mouth_y, 0])
     elif expression == "curious":
-        mouth = Arc(radius=0.13 * s, start_angle=0, angle=PI, color=DARK,
-                    stroke_width=6 * s).move_to([0, 1.27 * s, 0])
+        mouth = Arc(radius=0.10 * s, start_angle=PI, angle=-PI, color=ink,
+                    stroke_width=5 * s).rotate(PI).move_to([0, mouth_y, 0])
     else:
-        mouth = Line([-0.12 * s, 1.30 * s, 0], [0.12 * s, 1.30 * s, 0],
-                     color=DARK, stroke_width=6 * s)
+        mouth = Line([-0.09 * s, mouth_y, 0], [0.09 * s, mouth_y, 0],
+                     color=ink, stroke_width=5 * s)
 
-    # hair curl spiral
-    curl = _spiral(0.16 * s, 2.20 * s, turns=2.4, r1=0.17 * s, r0=0.03 * s)
-    curl.set_color(DARK).set_stroke(width=6 * s)
+    head_group = VGroup()
+    head_group.add(*hair_back.submobjects)
+    head_group.add(head, ear_l, ear_r)
+    head_group.add(*face_feat.submobjects)
+    head_group.add(*eye_group.submobjects)
+    head_group.add(nose)
+    head_group.add(*stache.submobjects)
+    head_group.add(mouth)
+    head_group.add(*hair_front.submobjects)
 
-    # arms (pose variants)
-    shoulder_l = (-0.50 * s, 0.78 * s)
+    # ---- arms (pose variants) ----
+    sh_l_pt = (-0.50 * s, 0.78 * s)
+    sh_r_pt = (0.50 * s, 0.78 * s)
     if pose == "point":
-        elbow_r = (0.95 * s, 0.55 * s)
-        hand_r_pt = (1.35 * s, 0.85 * s)
+        elbow_r, hand_r_pt = (0.95 * s, 0.55 * s), (1.35 * s, 0.85 * s)
     elif pose == "adjust":
-        elbow_r = (0.78 * s, 1.05 * s)
-        hand_r_pt = (0.50 * s, 1.50 * s)
+        elbow_r, hand_r_pt = (0.78 * s, 1.05 * s), (0.50 * s, 1.50 * s)
     elif pose == "hold_up":
-        elbow_r = (0.80 * s, 0.30 * s)
-        hand_r_pt = (1.15 * s, 0.75 * s)
+        elbow_r, hand_r_pt = (0.80 * s, 0.30 * s), (1.15 * s, 0.75 * s)
     else:
-        elbow_r = (0.66 * s, 0.05 * s)
-        hand_r_pt = (0.72 * s, -0.55 * s)
-    elbow_l = (-0.66 * s, 0.05 * s)
-    hand_l_pt = (-0.72 * s, -0.55 * s)
+        elbow_r, hand_r_pt = (0.66 * s, 0.05 * s), (0.72 * s, -0.55 * s)
+    elbow_l, hand_l_pt = (-0.66 * s, 0.05 * s), (-0.72 * s, -0.55 * s)
 
     arm_l = VGroup(
-        Line([shoulder_l[0], shoulder_l[1], 0],
-             [elbow_l[0], elbow_l[1], 0], color=DARK, stroke_width=13 * s),
-        Line([elbow_l[0], elbow_l[1], 0],
-             [hand_l_pt[0], hand_l_pt[1], 0], color=DARK, stroke_width=13 * s),
+        Line([sh_l_pt[0], sh_l_pt[1], 0], [elbow_l[0], elbow_l[1], 0],
+             color=ink, stroke_width=limb_w),
+        Line([elbow_l[0], elbow_l[1], 0], [hand_l_pt[0], hand_l_pt[1], 0],
+             color=ink, stroke_width=limb_w),
     )
     arm_r = VGroup(
-        Line([0.50 * s, 0.78 * s, 0], [elbow_r[0], elbow_r[1], 0],
-             color=DARK, stroke_width=13 * s),
+        Line([sh_r_pt[0], sh_r_pt[1], 0], [elbow_r[0], elbow_r[1], 0],
+             color=ink, stroke_width=limb_w),
         Line([elbow_r[0], elbow_r[1], 0], [hand_r_pt[0], hand_r_pt[1], 0],
-             color=DARK, stroke_width=13 * s),
+             color=ink, stroke_width=limb_w),
     )
-    # hand shapes
-    def hand(pt, skin_color=skin):
-        h = VGroup()
-        palm = Circle(radius=0.10 * s, fill_color=skin_color, fill_opacity=1,
-                      stroke_color=DARK, stroke_width=2 * s).move_to([pt[0], pt[1], 0])
-        h.add(palm)
-        for k in range(3):
-            f = RoundedRectangle(corner_radius=0.025 * s, width=0.09 * s,
-                                 height=0.16 * s, fill_color=skin_color,
-                                 fill_opacity=1, stroke_color=DARK,
-                                 stroke_width=1.5 * s)
-            f.move_to([pt[0] + (k - 1) * 0.07 * s, pt[1] - 0.18 * s, 0])
-            h.add(f)
-        return h
+    hand_l = _puppet_hand(hand_l_pt, s, skin)
+    hand_r = _puppet_hand(hand_r_pt, s, skin)
+    el_l = _joint(elbow_l[0], elbow_l[1], vest_l, 0.078 * s)
+    el_r = _joint(elbow_r[0], elbow_r[1], vest_r, 0.078 * s)
+    sh_l = _joint(sh_l_pt[0], sh_l_pt[1], vest_l, 0.095 * s)
+    sh_r = _joint(sh_r_pt[0], sh_r_pt[1], vest_r, 0.095 * s)
 
-    hand_l = hand(hand_l_pt)
-    hand_r = hand(hand_r_pt)
-    # joints
-    sh_l = Circle(radius=0.075 * s, fill_color=CORAL, fill_opacity=1,
-                  stroke_color=DARK, stroke_width=2 * s).move_to([shoulder_l[0], shoulder_l[1], 0])
-    sh_r = Circle(radius=0.075 * s, fill_color=MUSTARD, fill_opacity=1,
-                  stroke_color=DARK, stroke_width=2 * s).move_to([0.50 * s, 0.78 * s, 0])
-    el_l = Circle(radius=0.07 * s, fill_color=CORAL, fill_opacity=1,
-                  stroke_color=DARK, stroke_width=2 * s).move_to([elbow_l[0], elbow_l[1], 0])
-    el_r = Circle(radius=0.07 * s, fill_color=MUSTARD, fill_opacity=1,
-                  stroke_color=DARK, stroke_width=2 * s).move_to([elbow_r[0], elbow_r[1], 0])
-
-
-    # ---- extra detail (mid-century print style) ----
-    detail = VGroup()
-    for (ax, ay) in (ankle_l, ankle_r):
-        detail.add(Rectangle(width=0.18*s, height=0.16*s, fill_color=MUSTARD, fill_opacity=1, stroke_color=DARK, stroke_width=1.2*s).move_to([ax, ay+0.12*s, 0]))
-        detail.add(Line([ax-0.08*s, ay+0.15*s, 0],[ax+0.08*s, ay+0.15*s, 0], color=DARK, stroke_width=1.2*s))
-    for (sx, sy) in ((ankle_l[0]+0.05*s, ankle_l[1]-0.05*s),(ankle_r[0]-0.05*s, ankle_r[1]-0.05*s)):
-        detail.add(Arc(radius=0.10*s, start_angle=30*DEGREES, angle=90*DEGREES, color=WHITE, stroke_width=2*s, stroke_opacity=0.7).move_to([sx-0.08*s, sy+0.03*s, 0]))
-    for px in (-0.30, 0.30):
-        detail.add(Arc(radius=0.09*s, start_angle=180*DEGREES, angle=180*DEGREES, color=DARK, stroke_width=2*s).move_to([px*s, -0.62*s, 0]))
-    detail.add(Line([-0.40*s,-0.88*s,0],[0.40*s,-0.88*s,0], color=DARK, stroke_width=1.5*s))
-    for i in range(14):
-        vx = (-0.38 + (i%4)*0.22)*s; vy = (0.72 - (i//4)*0.34)*s
-        if abs(vx) > 0.06*s:
-            detail.add(Circle(radius=0.022*s, fill_color="#FFF3D8", fill_opacity=0.75, stroke_width=0).move_to([vx, vy, 0]))
-    for yy in (0.78, 0.45, 0.12):
-        detail.add(Line([-0.44*s, yy*s, 0],[-0.08*s, yy*s, 0], color=DARK, stroke_width=1*s, stroke_opacity=0.35))
-        detail.add(Line([0.08*s, yy*s, 0],[0.44*s, yy*s, 0], color=DARK, stroke_width=1*s, stroke_opacity=0.35))
-    detail.add(Polygon([-0.34*s,0.18*s,0],[-0.12*s,0.18*s,0],[-0.13*s,0.02*s,0],[-0.33*s,0.02*s,0], fill_color="#E8B33C", fill_opacity=0.9, stroke_color=DARK, stroke_width=1.5*s))
-    detail.add(Polygon([0.12*s,0.18*s,0],[0.34*s,0.18*s,0],[0.33*s,0.02*s,0],[0.13*s,0.02*s,0], fill_color="#E0493A", fill_opacity=0.9, stroke_color=DARK, stroke_width=1.5*s))
-    for cx in (-0.34, 0.34):
-        detail.add(Ellipse(width=0.20*s, height=0.11*s, fill_color=CHEEK, fill_opacity=0.45, stroke_width=0).move_to([cx*s, 1.36*s, 0]))
-    detail.add(Circle(radius=0.055*s, fill_color=SKIN_SHADOW, fill_opacity=1, stroke_color=DARK, stroke_width=1*s).move_to([-0.60*s,1.52*s,0]))
-    detail.add(Circle(radius=0.055*s, fill_color=SKIN_SHADOW, fill_opacity=1, stroke_color=DARK, stroke_width=1*s).move_to([0.60*s,1.52*s,0]))
-    detail.add(Arc(radius=0.20*s, start_angle=200*DEGREES, angle=140*DEGREES, color=DARK, stroke_width=1.5*s, stroke_opacity=0.5).move_to([0,1.18*s,0]))
-    detail.add(Line([-0.32*s,1.64*s,0],[-0.16*s,1.48*s,0], color=WHITE, stroke_width=3*s, stroke_opacity=0.85))
-    detail.add(Line([0.16*s,1.62*s,0],[0.28*s,1.48*s,0], color=WHITE, stroke_width=2.5*s, stroke_opacity=0.85))
-    detail.add(Arc(radius=0.07*s, start_angle=-40*DEGREES, angle=110*DEGREES, color=DARK, stroke_width=1.5*s).move_to([-0.03*s,1.36*s,0]))
-    detail.add(Arc(radius=0.07*s, start_angle=70*DEGREES, angle=110*DEGREES, color=DARK, stroke_width=1.5*s).move_to([0.03*s,1.36*s,0]))
-    detail.add(Line([-0.30*s,2.02*s,0],[-0.18*s,2.10*s,0], color=DARK, stroke_width=2*s))
-    detail.add(Line([0.30*s,2.00*s,0],[0.40*s,2.06*s,0], color=DARK, stroke_width=2*s))
-    detail.add(Line([0.05*s,2.10*s,0],[0.12*s,2.16*s,0], color=DARK, stroke_width=2*s))
-    detail.add(Circle(radius=0.11*s, fill_color=CORAL, fill_opacity=1, stroke_color=DARK, stroke_width=2*s).move_to([shoulder_l[0],shoulder_l[1],0]))
-    detail.add(Circle(radius=0.11*s, fill_color=MUSTARD, fill_opacity=1, stroke_color=DARK, stroke_width=2*s).move_to([0.50*s,0.78*s,0]))
-
-    head_group = VGroup(head, ear_l, ear_r, eb_l, eb_r, gl, gr, bridge, temple_l, temple_r,
-                        eye_l, eye_r, glint_l, glint_r, nose, mouth, curl)
-    # split face detail (cheeks, lens shine, chin) into head too: they are built before g.add
     g._head_group = head_group
     g._arm_r_group = VGroup(arm_r, hand_r, el_r)
     g._arm_l_group = VGroup(arm_l, hand_l, el_l)
-    g._eye_group = VGroup(eye_l, eye_r, glint_l, glint_r)
-    g._leg_l = leg_l; g._leg_r = leg_r
-    g.add(shadow, leg_l, leg_r, joint_l, joint_r, hip_jl, hip_jr, shoe_l, shoe_r,
-          shorts, vest_l, vest_r, seam, buttons, collar_l, collar_r, tie_knot, tie,
-          neck, head_group,
-          g._arm_l_group, g._arm_r_group, sh_l, sh_r, detail)
-    # NOTE: detail contains face detail (cheeks/shine) drawn on top of whole char;
-    # head tilt rotates head_group only, detail face bits stay - small angles only (<=5deg)
+    g._eye_group = eye_group
+    g._leg_l = leg_l
+    g._leg_r = leg_r
+    g.add(shadow, leg_l, leg_r, shoe_l, shoe_r, knee_jl, knee_jr,
+          shorts_m, hip_jl, hip_jr,
+          shirt_v, vest_l_p, vest_r_p, lap_l, lap_r, collar_l, collar_r, buttons,
+          neck, head_group, g._arm_l_group, g._arm_r_group, sh_l, sh_r)
     return g
+
+
+def make_observer(expression="neutral", pose="stand", scale=1.0):
+    return _make_puppet(scale=scale, skin=_SKIN, expression=expression, pose=pose,
+                        vest_l=_RED, vest_r=_YELLOW,
+                        lapel_l=_RED_LIGHT, lapel_r=_YELLOW_LIGHT,
+                        shirt=_SHIRT_TEAL, shorts=_SHORTS_TEAL,
+                        hair="curl", glasses=True)
 
 
 def make_rival(expression="neutral", scale=1.0):
-    g = VGroup()
-    s = scale
-    skin = PEACH_2
-    shadow = Ellipse(width=1.9 * s, height=0.22 * s, fill_color=DARK,
-                     fill_opacity=0.12, stroke_width=0).move_to([0, -2.78 * s, 0])
-    # legs
-    leg_l = Line([-0.22 * s, -0.95 * s, 0], [-0.32 * s, -2.5 * s, 0],
-                 color=DARK, stroke_width=13 * s)
-    leg_r = Line([0.22 * s, -0.95 * s, 0], [0.32 * s, -2.5 * s, 0],
-                 color=DARK, stroke_width=13 * s)
-    shoe_l = RoundedRectangle(corner_radius=0.06 * s, width=0.52 * s,
-                              height=0.22 * s, fill_color=DARK, fill_opacity=1,
-                              stroke_width=0).move_to([-0.32 * s, -2.62 * s, 0])
-    shoe_r = shoe_l.copy().move_to([0.32 * s, -2.62 * s, 0])
-    shorts = Polygon([-0.45 * s, -0.52 * s, 0], [0.45 * s, -0.52 * s, 0],
-                     [0.40 * s, -0.95 * s, 0], [-0.40 * s, -0.95 * s, 0],
-                     fill_color=DARK, fill_opacity=1, stroke_color=DARK,
-                     stroke_width=2 * s)
-    shirt = Rectangle(width=1.0 * s, height=1.0 * s, fill_color=BLUE,
-                      fill_opacity=1, stroke_color=DARK, stroke_width=2.5 * s).move_to(
-        [0, 0.38 * s, 0])
-    collar = Rectangle(width=1.02 * s, height=0.14 * s, fill_color="#FFF6E8",
-                       fill_opacity=1, stroke_color=DARK, stroke_width=1.5 * s).move_to(
-        [0, 0.90 * s, 0])
-    # arms
-    arm_l = Line([-0.50 * s, 0.78 * s, 0], [-0.72 * s, -0.55 * s, 0],
-                 color=BLUE, stroke_width=13 * s)
-    arm_r = Line([0.50 * s, 0.78 * s, 0], [0.72 * s, -0.55 * s, 0],
-                 color=BLUE, stroke_width=13 * s)
-    hand_l = Circle(radius=0.10 * s, fill_color=skin, fill_opacity=1,
-                    stroke_color=DARK, stroke_width=2 * s).move_to(
-        [-0.72 * s, -0.55 * s, 0])
-    hand_r = hand_l.copy().move_to([0.72 * s, -0.55 * s, 0])
-    # head
-    head = Circle(radius=0.62 * s, fill_color=skin, fill_opacity=1,
-                  stroke_color=DARK, stroke_width=3.2 * s).move_to([0, 1.52 * s, 0])
-    ear_l = Circle(radius=0.14 * s, fill_color=skin, fill_opacity=1,
-                   stroke_color=DARK, stroke_width=2.5 * s).move_to([-0.60 * s, 1.52 * s, 0])
-    ear_r = Circle(radius=0.14 * s, fill_color=skin, fill_opacity=1,
-                   stroke_color=DARK, stroke_width=2.5 * s).move_to([0.60 * s, 1.52 * s, 0])
-    # joint circles (same kind as the observer, rival colors)
-    sh_l = Circle(radius=0.075 * s, fill_color=BLUE, fill_opacity=1,
-                  stroke_color=DARK, stroke_width=2 * s).move_to([-0.50 * s, 0.78 * s, 0])
-    sh_r = Circle(radius=0.075 * s, fill_color=MUSTARD, fill_opacity=1,
-                  stroke_color=DARK, stroke_width=2 * s).move_to([0.50 * s, 0.78 * s, 0])
-    knee_l = Circle(radius=0.075 * s, fill_color=BLUE, fill_opacity=1,
-                    stroke_color=DARK, stroke_width=2 * s).move_to([-0.27 * s, -1.72 * s, 0])
-    knee_r = Circle(radius=0.075 * s, fill_color=MUSTARD, fill_opacity=1,
-                    stroke_color=DARK, stroke_width=2 * s).move_to([0.27 * s, -1.72 * s, 0])
-    hair = Arc(radius=0.60 * s, start_angle=20 * DEGREES, angle=140 * DEGREES,
-               color=DARK, stroke_width=6 * s).move_to([0, 1.70 * s, 0])
-    eb_l = Line([-0.32 * s, 1.78 * s, 0], [-0.12 * s, 1.82 * s, 0],
-                color=DARK, stroke_width=5 * s)
-    eb_r = Line([0.12 * s, 1.82 * s, 0], [0.32 * s, 1.78 * s, 0],
-                color=DARK, stroke_width=3 * s)
-    eye_l = Circle(radius=0.075 * s, fill_color=DARK, fill_opacity=1,
-                   stroke_width=0).move_to([-0.20 * s, 1.58 * s, 0])
-    eye_r = Circle(radius=0.075 * s, fill_color=DARK, fill_opacity=1,
-                   stroke_width=0).move_to([0.20 * s, 1.58 * s, 0])
-    nose = Line([0, 1.48 * s, 0], [0.07 * s, 1.40 * s, 0], color=DARK,
-                stroke_width=5 * s)
-    if expression == "surprised":
-        mouth = Circle(radius=0.06 * s, fill_color=DARK, fill_opacity=1,
-                       stroke_width=0).move_to([0, 1.32 * s, 0])
-    elif expression == "happy":
-        mouth = Arc(radius=0.14 * s, start_angle=PI, angle=-PI, color=DARK,
-                    stroke_width=6 * s).move_to([0, 1.28 * s, 0])
-    else:
-        mouth = Line([-0.13 * s, 1.32 * s, 0], [0.13 * s, 1.32 * s, 0],
-                     color=DARK, stroke_width=6 * s)
+    return _make_puppet(scale=scale, skin=_SKIN_TAN, expression=expression,
+                        vest_l="#2F62A6", vest_r="#4E9BAA",
+                        lapel_l="#4E82C6", lapel_r="#7BBCC6",
+                        shirt=_WHITE_PAPER, shorts="#2F4A6B",
+                        hair="cap", glasses=False)
 
-    detail = VGroup()
-    for (ax, ay) in ((-0.32*s,-2.5*s),(0.32*s,-2.5*s)):
-        detail.add(Rectangle(width=0.18*s, height=0.16*s, fill_color=BLUE, fill_opacity=1, stroke_color=DARK, stroke_width=1.2*s).move_to([ax, ay+0.12*s, 0]))
-    for (sx, sy) in ((-0.32*s,-2.62*s),(0.32*s,-2.62*s)):
-        detail.add(Arc(radius=0.10*s, start_angle=30*DEGREES, angle=90*DEGREES, color=WHITE, stroke_width=2*s, stroke_opacity=0.7).move_to([sx-0.08*s, sy+0.03*s, 0]))
-    # patterned shirt (paisley-like dots + diagonal stripes)
-    for i in range(18):
-        vx = (-0.40 + (i%5)*0.20)*s; vy = (0.72 - (i//5)*0.30)*s
-        detail.add(Circle(radius=0.028*s, fill_color="#F3C969" if i%2 else "#FFF3D8", fill_opacity=0.85, stroke_width=0).move_to([vx, vy, 0]))
-    for yy in (0.60, 0.30, 0.0):
-        detail.add(Line([-0.48*s, yy*s, 0],[-0.25*s, (yy+0.18)*s, 0], color=DARK, stroke_width=1.2*s, stroke_opacity=0.35))
-        detail.add(Line([0.25*s, (yy+0.18)*s, 0],[0.48*s, yy*s, 0], color=DARK, stroke_width=1.2*s, stroke_opacity=0.35))
-    for i in range(3):
-        detail.add(Circle(radius=0.03*s, fill_color=DARK, fill_opacity=1, stroke_width=0).move_to([0.20*s,(0.55-i*0.35)*s,0]))
-    detail.add(Polygon([-0.16*s,0.90*s,0],[0,0.74*s,0],[0.16*s,0.90*s,0], fill_color="#FFF6E8", fill_opacity=1, stroke_color=DARK, stroke_width=1.5*s))
-    for cx in (-0.34, 0.34):
-        detail.add(Ellipse(width=0.20*s, height=0.11*s, fill_color=CHEEK, fill_opacity=0.40, stroke_width=0).move_to([cx*s, 1.38*s, 0]))
-    detail.add(Circle(radius=0.055*s, fill_color=SKIN_SHADOW, fill_opacity=1, stroke_color=DARK, stroke_width=1*s).move_to([-0.60*s,1.52*s,0]))
-    detail.add(Circle(radius=0.055*s, fill_color=SKIN_SHADOW, fill_opacity=1, stroke_color=DARK, stroke_width=1*s).move_to([0.60*s,1.52*s,0]))
-    detail.add(Arc(radius=0.20*s, start_angle=200*DEGREES, angle=140*DEGREES, color=DARK, stroke_width=1.5*s, stroke_opacity=0.5).move_to([0,1.20*s,0]))
-    for (hx, hy, hx2, hy2) in ((-0.30,2.05,-0.18,2.13),(0.0,2.12,0.08,2.18),(0.30,2.03,0.40,2.09)):
-        detail.add(Line([hx*s,hy*s,0],[hx2*s,hy2*s,0], color=DARK, stroke_width=2*s))
-    # necktie-like stripe + cuffs
-    detail.add(Line([0,0.82*s,0],[0,0.20*s,0], color=MUSTARD, stroke_width=5*s))
-    detail.add(Circle(radius=0.11*s, fill_color=BLUE, fill_opacity=1, stroke_color=DARK, stroke_width=2*s).move_to([-0.50*s,0.78*s,0]))
-    detail.add(Circle(radius=0.11*s, fill_color=BLUE, fill_opacity=1, stroke_color=DARK, stroke_width=2*s).move_to([0.50*s,0.78*s,0]))
-    # rival eye glints
-    detail.add(Circle(radius=0.02*s, fill_color=WHITE, fill_opacity=1, stroke_width=0).move_to([-0.185*s,1.60*s,0]))
-    detail.add(Circle(radius=0.02*s, fill_color=WHITE, fill_opacity=1, stroke_width=0).move_to([0.215*s,1.60*s,0]))
 
-    head_group = VGroup(head, ear_l, ear_r, hair, eb_l, eb_r, eye_l, eye_r, nose, mouth)
-    g._head_group = head_group
-    g._arm_l_group = VGroup(arm_l, hand_l)
-    g._arm_r_group = VGroup(arm_r, hand_r)
-    g._eye_group = VGroup(eye_l, eye_r)
-    g._leg_l = leg_l; g._leg_r = leg_r
-    g.add(shadow, leg_l, leg_r, shoe_l, shoe_r, knee_l, knee_r, shorts, shirt, collar,
-          g._arm_l_group, g._arm_r_group, sh_l, sh_r, head_group, detail)
-    return g
-# ---- third character: the coin flipper (seconds 16-21 only) ----
-# Same drawing quality as observer/rival: outline, skin, ears, brows,
-# eyes with glints, nose, mouth, cheeks, joint circles, shoe shine.
-# He differs only in look: brown skin, green jacket, flat cap, moustache.
 def make_flipper(expression="neutral", scale=1.0):
-    g = VGroup()
-    s = scale
-    skin = "#C98A5B"
-    green = "#3E7D4C"
-    green_dark = "#2F5D3A"
-    shadow = Ellipse(width=1.9 * s, height=0.22 * s, fill_color=DARK,
-                     fill_opacity=0.12, stroke_width=0).move_to([0, -2.78 * s, 0])
-    leg_l = VGroup(
-        Line([-0.22 * s, -0.95 * s, 0], [-0.28 * s, -1.72 * s, 0],
-             color=DARK, stroke_width=13 * s),
-        Line([-0.28 * s, -1.72 * s, 0], [-0.32 * s, -2.5 * s, 0],
-             color=DARK, stroke_width=13 * s),
-    )
-    leg_r = VGroup(
-        Line([0.22 * s, -0.95 * s, 0], [0.28 * s, -1.72 * s, 0],
-             color=DARK, stroke_width=13 * s),
-        Line([0.28 * s, -1.72 * s, 0], [0.32 * s, -2.5 * s, 0],
-             color=DARK, stroke_width=13 * s),
-    )
-    shoe_l = RoundedRectangle(corner_radius=0.06 * s, width=0.52 * s,
-                              height=0.22 * s, fill_color=DARK,
-                              fill_opacity=1, stroke_width=0).move_to([-0.27 * s, -2.55 * s, 0])
-    shoe_r = shoe_l.copy().move_to([0.37 * s, -2.55 * s, 0])
-    shorts = Polygon([-0.45 * s, -0.52 * s, 0], [0.45 * s, -0.52 * s, 0],
-                     [0.40 * s, -0.95 * s, 0], [-0.40 * s, -0.95 * s, 0],
-                     fill_color=DARK, fill_opacity=1, stroke_color=DARK,
-                     stroke_width=2 * s)
-    jacket = Polygon([-0.52 * s, 0.90 * s, 0], [0.52 * s, 0.90 * s, 0],
-                     [0.48 * s, -0.55 * s, 0], [-0.48 * s, -0.55 * s, 0],
-                     fill_color=green, fill_opacity=1, stroke_color=DARK,
-                     stroke_width=2.5 * s)
-    shirt = Polygon([-0.20 * s, 0.90 * s, 0], [0.20 * s, 0.90 * s, 0],
-                    [0.16 * s, -0.40 * s, 0], [-0.16 * s, -0.40 * s, 0],
-                    fill_color="#FFF6E8", fill_opacity=1, stroke_color=DARK,
-                    stroke_width=1.5 * s)
-    collar = Polygon([-0.18 * s, 0.90 * s, 0], [0, 0.74 * s, 0], [0.18 * s, 0.90 * s, 0],
-                     fill_color="#FFF6E8", fill_opacity=1, stroke_color=DARK,
-                     stroke_width=1.5 * s)
-    buttons = VGroup(*[
-        Circle(radius=0.035 * s, fill_color="#FFF6E8", fill_opacity=1,
-               stroke_width=0).move_to([
-                   (-0.30 if i % 2 == 0 else 0.30) * s, (0.55 - i * 0.30) * s, 0])
-        for i in range(3)])
-    neck = Rectangle(width=0.22 * s, height=0.18 * s, fill_color=skin,
-                     fill_opacity=1, stroke_color=DARK, stroke_width=2 * s).move_to([0, 0.98 * s, 0])
-    head = Circle(radius=0.62 * s, fill_color=skin, fill_opacity=1,
-                  stroke_color=DARK, stroke_width=3.2 * s).move_to([0, 1.52 * s, 0])
-    ear_l = Circle(radius=0.14 * s, fill_color=skin, fill_opacity=1,
-                   stroke_color=DARK, stroke_width=2.5 * s).move_to([-0.60 * s, 1.52 * s, 0])
-    ear_r = ear_l.copy().move_to([0.60 * s, 1.52 * s, 0])
-    # flat cap on top of the head
-    cap = Polygon([-0.58 * s, 1.98 * s, 0], [0.42 * s, 2.12 * s, 0],
-                  [0.66 * s, 2.02 * s, 0], [0.30 * s, 1.88 * s, 0],
-                  [-0.48 * s, 1.92 * s, 0],
-                  fill_color=DARK, fill_opacity=1, stroke_color=DARK,
-                  stroke_width=2 * s)
-    brim = Line([0.30 * s, 1.95 * s, 0], [0.78 * s, 1.90 * s, 0],
-                color=DARK, stroke_width=7 * s)
-    cap_btn = Circle(radius=0.07 * s, fill_color=MUSTARD, fill_opacity=1,
-                     stroke_color=DARK, stroke_width=1.5 * s).move_to([-0.05 * s, 2.08 * s, 0])
-    eb_l = Line([-0.34 * s, 1.80 * s, 0], [-0.12 * s, 1.84 * s, 0],
-                color=DARK, stroke_width=5 * s)
-    eb_r = Line([0.12 * s, 1.84 * s, 0], [0.34 * s, 1.80 * s, 0],
-                color=DARK, stroke_width=3 * s)
-    eye_l = Circle(radius=0.075 * s, fill_color=DARK, fill_opacity=1,
-                   stroke_width=0).move_to([-0.24 * s, 1.56 * s, 0])
-    eye_r = eye_l.copy().move_to([0.22 * s, 1.56 * s, 0])
-    glint_l = Circle(radius=0.018 * s, fill_color=WHITE, fill_opacity=1,
-                     stroke_width=0).move_to([-0.22 * s, 1.58 * s, 0])
-    glint_r = glint_l.copy().move_to([0.24 * s, 1.58 * s, 0])
-    nose = Polygon([0, 1.42 * s, 0], [-0.06 * s, 1.33 * s, 0],
-                   [0.04 * s, 1.33 * s, 0],
-                   fill_color=skin, fill_opacity=1, stroke_color=DARK,
-                   stroke_width=2 * s)
-    # moustache under the nose
-    mo_l = Arc(radius=0.13 * s, start_angle=180 * DEGREES, angle=70 * DEGREES,
-               color=DARK, stroke_width=7 * s).move_to([-0.13 * s, 1.27 * s, 0])
-    mo_r = Arc(radius=0.13 * s, start_angle=290 * DEGREES, angle=70 * DEGREES,
-               color=DARK, stroke_width=7 * s).move_to([0.13 * s, 1.27 * s, 0])
-    if expression == "happy":
-        mouth = Arc(radius=0.12 * s, start_angle=PI, angle=-PI, color=DARK,
-                    stroke_width=6 * s).move_to([0, 1.22 * s, 0])
-    elif expression == "surprised":
-        mouth = Circle(radius=0.055 * s, fill_color=DARK, fill_opacity=1,
-                       stroke_width=0).move_to([0, 1.24 * s, 0])
-    else:
-        mouth = Line([-0.11 * s, 1.24 * s, 0], [0.11 * s, 1.24 * s, 0],
-                     color=DARK, stroke_width=6 * s)
-    cheek_l = Ellipse(width=0.20 * s, height=0.11 * s, fill_color=CHEEK,
-                      fill_opacity=0.45, stroke_width=0).move_to([-0.34 * s, 1.36 * s, 0])
-    cheek_r = cheek_l.copy().move_to([0.34 * s, 1.36 * s, 0])
-    # arms: right arm starts pointing up (hold_up pose in make_observer)
-    shoulder_l = (-0.50 * s, 0.78 * s)
-    shoulder_r = (0.50 * s, 0.78 * s)
-    elbow_r = (0.80 * s, 0.30 * s)
-    hand_r_pt = (1.15 * s, 0.75 * s)
-    elbow_l = (-0.66 * s, 0.05 * s)
-    hand_l_pt = (-0.72 * s, -0.55 * s)
-    def _arm(sh, el, hp):
-        return VGroup(
-            Line([sh[0], sh[1], 0], [el[0], el[1], 0], color=green_dark, stroke_width=13 * s),
-            Line([el[0], el[1], 0], [hp[0], hp[1], 0], color=DARK, stroke_width=13 * s),
-        )
-    def _hand(pt):
-        h = VGroup()
-        h.add(Circle(radius=0.10 * s, fill_color=skin, fill_opacity=1,
-                     stroke_color=DARK, stroke_width=2 * s).move_to([pt[0], pt[1], 0]))
-        for k in range(3):
-            f = RoundedRectangle(corner_radius=0.025 * s, width=0.09 * s,
-                                 height=0.16 * s, fill_color=skin,
-                                 fill_opacity=1, stroke_color=DARK,
-                                 stroke_width=1.5 * s)
-            f.move_to([pt[0] + (k - 1) * 0.07 * s, pt[1] - 0.18 * s, 0])
-            h.add(f)
-        return h
-    arm_r_grp = VGroup(_arm(shoulder_r, elbow_r, hand_r_pt), _hand(hand_r_pt))
-    arm_l_grp = VGroup(_arm(shoulder_l, elbow_l, hand_l_pt), _hand(hand_l_pt))
-    sh_l = Circle(radius=0.11 * s, fill_color=green, fill_opacity=1,
-                  stroke_color=DARK, stroke_width=2 * s).move_to([shoulder_l[0], shoulder_l[1], 0])
-    sh_r = Circle(radius=0.11 * s, fill_color=green, fill_opacity=1,
-                  stroke_color=DARK, stroke_width=2 * s).move_to([shoulder_r[0], shoulder_r[1], 0])
-    el_l = Circle(radius=0.07 * s, fill_color=MUSTARD, fill_opacity=1,
-                  stroke_color=DARK, stroke_width=2 * s).move_to([elbow_l[0], elbow_l[1], 0])
-    el_r = Circle(radius=0.07 * s, fill_color=MUSTARD, fill_opacity=1,
-                  stroke_color=DARK, stroke_width=2 * s).move_to([elbow_r[0], elbow_r[1], 0])
-    knee_l = Circle(radius=0.075 * s, fill_color=green, fill_opacity=1,
-                    stroke_color=DARK, stroke_width=2 * s).move_to([-0.28 * s, -1.72 * s, 0])
-    knee_r = Circle(radius=0.075 * s, fill_color=green, fill_opacity=1,
-                    stroke_color=DARK, stroke_width=2 * s).move_to([0.28 * s, -1.72 * s, 0])
-    detail = VGroup()
-    for (ax, ay) in (hand_r_pt, hand_l_pt):
-        detail.add(Circle(radius=0.14 * s, fill_color="#FFF6E8", fill_opacity=1,
-                          stroke_color=DARK, stroke_width=1.5 * s).move_to([ax, ay + 0.22 * s, 0]))
-    for (sx, sy) in ((-0.27 * s, -2.55 * s), (0.37 * s, -2.55 * s)):
-        detail.add(Arc(radius=0.10 * s, start_angle=30 * DEGREES, angle=90 * DEGREES,
-                       color=WHITE, stroke_width=2 * s, stroke_opacity=0.7).move_to([sx - 0.08 * s, sy + 0.03 * s, 0]))
-    for i in range(10):
-        vx = (-0.36 + (i % 4) * 0.24) * s; vy = (0.70 - (i // 4) * 0.34) * s
-        if abs(vx) > 0.24 * s:
-            detail.add(Circle(radius=0.022 * s, fill_color="#DFF0D8", fill_opacity=0.8,
-                              stroke_width=0).move_to([vx, vy, 0]))
-    head_group = VGroup(head, ear_l, ear_r, cap, brim, cap_btn, eb_l, eb_r,
-                        eye_l, eye_r, glint_l, glint_r, nose, mo_l, mo_r, mouth,
-                        cheek_l, cheek_r)
-    g._head_group = head_group
-    g._arm_r_group = arm_r_grp
-    g._arm_l_group = arm_l_grp
-    g._eye_group = VGroup(eye_l, eye_r, glint_l, glint_r)
-    g.add(shadow, leg_l, leg_r, knee_l, knee_r, shoe_l, shoe_r, shorts,
-          jacket, shirt, collar, buttons, neck,
-          arm_l_grp, arm_r_grp, sh_l, sh_r, el_l, el_r, head_group, detail)
-    return g
-
+    return _make_puppet(scale=scale, skin=_SKIN_BROWN, expression=expression,
+                        pose="hold_up",
+                        vest_l="#4E8F52", vest_r="#6FAE6A",
+                        lapel_l="#74B678", lapel_r="#95CE96",
+                        shirt=_WHITE_PAPER, shorts="#2F5D3A",
+                        hair="flatcap", glasses=False, moustache=True)
 
 # ---- COINFLIP scene: seconds 16-21, third character alone flips a coin ----
 # t = tracker value 0..6 (one unit per second file).
@@ -1072,12 +853,11 @@ def _paper_sheet(w, h, angle=0, color="#FBF7EF"):
 
 
 def build_background(cfg):
-    """Paper-collage room.
+    """Flat cream paper room (reference-sheet look).
 
-    The painted sky-blue wooden board is added in the compositing step, so
-    no full-frame wall rectangle is drawn here. The same room elements as the
-    main video (floor strip, corner/baseboard lines, lamp, scattered papers)
-    stay, cut from cardstock / kraft paper.
+    The cream paper sheet itself is added in the compositing step; the room
+    elements (floor strip, baseboard/corner lines, lamp, scattered papers)
+    are cut from flat paper pieces with thin ink lines.
     """
     style = cfg["style"]
     floor = style.get("floor", FLOOR_TEAL)
@@ -1085,26 +865,26 @@ def build_background(cfg):
         [-40, -2.95, 0], [40, -2.95, 0], [40, -23, 0], [-40, -23, 0],
         fill_color=floor, fill_opacity=1, stroke_width=0,
     )
-    corner = Line([4.2, 4.5, 0], [5.6, -2.95, 0], color=DARK, stroke_width=4, stroke_opacity=0.55)
-    baseboard = Line([-40, -2.95, 0], [40, -2.95, 0], color=DARK, stroke_width=4, stroke_opacity=0.6)
+    corner = Line([4.2, 4.5, 0], [5.6, -2.95, 0], color=DARK, stroke_width=3, stroke_opacity=0.30)
+    baseboard = Line([-40, -2.95, 0], [40, -2.95, 0], color=DARK, stroke_width=3, stroke_opacity=0.40)
     lamp_arm = VGroup(
-        Line([-6.8, 4.2, 0], [-5.8, 3.3, 0], color=DARK, stroke_width=4),
-        Line([-5.8, 3.3, 0], [-4.9, 3.8, 0], color=DARK, stroke_width=4),
-        Line([-4.9, 3.8, 0], [-4.2, 3.1, 0], color=DARK, stroke_width=4),
+        Line([-6.8, 4.2, 0], [-5.8, 3.3, 0], color=DARK, stroke_width=3.5),
+        Line([-5.8, 3.3, 0], [-4.9, 3.8, 0], color=DARK, stroke_width=3.5),
+        Line([-4.9, 3.8, 0], [-4.2, 3.1, 0], color=DARK, stroke_width=3.5),
     )
     lamp_shade = Polygon([-4.7, 3.2, 0], [-3.7, 3.2, 0], [-3.4, 2.5, 0], [-5.0, 2.5, 0],
-                         fill_color="#D9C7A7", fill_opacity=1, stroke_color=DARK, stroke_width=2.2)
-    lamp_bulb = Circle(radius=0.12, fill_color="#F2D98A", fill_opacity=1,
-                       stroke_color=DARK, stroke_width=1).move_to([-4.2, 2.45, 0])
+                         fill_color="#FBF6E7", fill_opacity=1, stroke_color=DARK, stroke_width=2.4)
+    lamp_bulb = Circle(radius=0.12, fill_color=MUSTARD, fill_opacity=1,
+                       stroke_color=DARK, stroke_width=1.5).move_to([-4.2, 2.45, 0])
     lamp = VGroup(lamp_arm, lamp_shade, lamp_bulb)
-    lamp.set_opacity(0.8)
+    lamp.set_opacity(0.85)
     papers = VGroup(
-        _paper_sheet(1.2, 0.85, angle=8, color="#E9DFC9").move_to([-2.4, -3.30, 0]),
-        _paper_sheet(0.9, 0.65, angle=-14, color="#DCCFB4").move_to([2.7, -3.45, 0]),
-        _paper_sheet(0.7, 0.5, angle=22, color="#D2C4A6").move_to([1.6, -2.95, 0]),
-        _paper_sheet(1.0, 0.7, angle=-5, color="#E4D8BF").move_to([5.8, -3.45, 0]),
+        _paper_sheet(1.2, 0.85, angle=8, color="#F2E8CF").move_to([-2.4, -3.30, 0]),
+        _paper_sheet(0.9, 0.65, angle=-14, color="#EDE1C4").move_to([2.7, -3.45, 0]),
+        _paper_sheet(0.7, 0.5, angle=22, color="#E7D9B8").move_to([1.6, -2.95, 0]),
+        _paper_sheet(1.0, 0.7, angle=-5, color="#EFE3C8").move_to([5.8, -3.45, 0]),
     )
-    papers.set_opacity(0.85)
+    papers.set_opacity(0.9)
     return VGroup(floor_plane, corner, baseboard, lamp, papers)
 
 
@@ -1374,7 +1154,7 @@ def make_rules_scene(seconds, tracker, cfg):
     sq = 1.16
     for r_i in range(8):
         for c_i in range(14):
-            col = "#F3E6C8" if (r_i + c_i) % 2 == 0 else "#7A5230"
+            col = "#F7EFDC" if (r_i + c_i) % 2 == 0 else "#DCC9A6"
             tile = Square(side_length=sq, fill_color=col, fill_opacity=1,
                           stroke_width=0)
             tile.move_to([(-6.5 + c_i) * sq, (3.5 - r_i) * sq, 0])

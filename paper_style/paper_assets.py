@@ -1,17 +1,17 @@
 """paper_style/paper_assets.py
 
-Procedural assets for the paper-collage backdrop:
+Procedural assets for the flat paper-cutout backdrop:
 
-  * wood_bg_{w}x{h}.png    - painted sky-blue wooden board (like sample2.jpg:
-                             bright sky-blue paint with fine horizontal grain
-                             and soft brushed variation)
+  * wood_bg_{w}x{h}.png    - warm cream paper sheet (like the reference
+                             character sheet: soft off-white with very light
+                             mottle and paper fibre)
   * paper_tex_{w}x{h}.png  - light paper fibre texture (subtle multiply overlay)
 
 Everything is generated from a fixed seed so renders are reproducible.
 """
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image
 from pathlib import Path
 
 ASSETS_DIR = Path(__file__).resolve().parent / "assets"
@@ -30,31 +30,26 @@ def _noise_rect(rng, w, h, sx, sy):
     return out
 
 
-def make_wood_background(w, h, seed=20261226):
-    """Bright sky-blue painted wooden board, close to the sample backdrop."""
+def make_paper_background(w, h, seed=20261227):
+    """Warm cream paper sheet, close to the reference sheet backdrop."""
     rng = np.random.default_rng(seed)
     k = w / 1920.0
-    base = np.array([65.5, 158.0, 228.0], dtype=np.float32)  # #419EE4
+    base = np.array([245.0, 237.0, 217.0], dtype=np.float32)  # #F5EDD9
 
-    # broad painted variation + horizontal wood grain (long in x, thin in y)
-    broad = _noise_rect(rng, w, h, 170 * k, 34 * k) * 0.016
-    bands = _noise_rect(rng, w, h, 260 * k, 9 * k) * 0.016
-    grain = _noise_rect(rng, w, h, 110 * k, 2.2 * k) * 0.016
-    fine = _noise_rect(rng, w, h, 36 * k, 1.1 * k) * 0.010
-    soft = _noise_rect(rng, w, h, 40 * k, 18 * k) * 0.010
+    # soft mottle + fibre, all very low contrast so the flat look stays clean
+    mottle = _noise_rect(rng, w, h, 180 * k, 180 * k) * 0.012
+    cloud = _noise_rect(rng, w, h, 60 * k, 34 * k) * 0.008
+    fibre = _noise_rect(rng, w, h, 9 * k, 1.3 * k) * 0.008
+    tooth = rng.normal(0.0, 0.004, (h, w)).astype(np.float32)
 
-    lum = 1.0 + broad + bands + grain + fine + soft
+    lum = 1.0 + mottle + cloud + fibre + tooth
 
-    # faint speckle and paint tooth
-    tooth = rng.normal(0.0, 0.006, (h, w)).astype(np.float32)
-    lum += tooth
-
-    # gentle edge shade (keeps the centre bright, barely noticeable)
+    # very light warm paper edge (centre stays clean)
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     nx = (xx / w - 0.5) * 2.0
     ny = (yy / h - 0.5) * 2.0
     r2 = nx * nx + ny * ny
-    lum *= 1.0 - 0.035 * np.clip(r2 - 0.4, 0.0, 1.0)
+    lum *= 1.0 - 0.020 * np.clip(r2 - 0.45, 0.0, 1.0)
 
     img = np.clip(base[None, None, :] * lum[:, :, None], 0, 255).astype(np.uint8)
     out = ASSETS_DIR / f"wood_bg_{w}x{h}.png"
@@ -62,18 +57,18 @@ def make_wood_background(w, h, seed=20261226):
     return out
 
 
-def make_paper_texture(w, h, seed=20261227):
-    """Light paper grain overlay (mean ~0.97) used very subtly when compositing."""
+def make_paper_texture(w, h, seed=20261228):
+    """Light paper grain overlay (mean ~0.985) used very subtly when compositing."""
     rng = np.random.default_rng(seed)
     k = w / 1920.0
-    blotch = _noise_rect(rng, w, h, 60 * k, 60 * k) * 0.030
-    fibre = _noise_rect(rng, w, h, 1.1 * k, 0.9 * k) * 0.020
-    grain = rng.normal(0.0, 0.010, (h, w)).astype(np.float32)
+    blotch = _noise_rect(rng, w, h, 70 * k, 70 * k) * 0.018
+    fibre = _noise_rect(rng, w, h, 6 * k, 1.1 * k) * 0.014
+    grain = rng.normal(0.0, 0.008, (h, w)).astype(np.float32)
 
-    lum = 0.97 + blotch + fibre + grain
-    r = np.clip(lum * 252.0, 200, 255)
-    g = np.clip(lum * 246.0, 195, 255)
-    b = np.clip(lum * 232.0, 182, 255)
+    lum = 0.985 + blotch + fibre + grain
+    r = np.clip(lum * 255.0, 210, 255)
+    g = np.clip(lum * 250.0, 205, 255)
+    b = np.clip(lum * 238.0, 195, 255)
     img = np.stack([r, g, b], axis=-1).astype(np.uint8)
     out = ASSETS_DIR / f"paper_tex_{w}x{h}.png"
     Image.fromarray(img, "RGB").save(out, optimize=True)
@@ -85,7 +80,7 @@ def ensure_assets(w, h, force=False):
     bg = ASSETS_DIR / f"wood_bg_{w}x{h}.png"
     tex = ASSETS_DIR / f"paper_tex_{w}x{h}.png"
     if force or not bg.exists():
-        make_wood_background(w, h)
+        make_paper_background(w, h)
     if force or not tex.exists():
         make_paper_texture(w, h)
     return bg, tex
@@ -93,8 +88,8 @@ def ensure_assets(w, h, force=False):
 
 if __name__ == "__main__":
     import sys
-    W = int(sys.argv[1]) if len(sys.argv) > 1 else 3840
-    H = int(sys.argv[2]) if len(sys.argv) > 2 else 2160
+    W = int(sys.argv[1]) if len(sys.argv) > 1 else 2560
+    H = int(sys.argv[2]) if len(sys.argv) > 2 else 1440
     bg, tex = ensure_assets(W, H, force=True)
-    print("wood background:", bg)
-    print("paper texture :", tex)
+    print("paper background:", bg)
+    print("paper texture   :", tex)

@@ -28,14 +28,14 @@
     }
   },
   "style": {
-    "background": "#3E96D2",
+    "background": "#F5EDD9",
     "paper_texture": true,
     "shadow": true,
     "outline_scale": 1.0,
     "caption_size": 26,
     "font": "DejaVu Sans",
-    "wall": "#3E96D2",
-    "floor": "#2D7CB3"
+    "wall": "#F5EDD9",
+    "floor": "#E6D8BA"
   },
   "ffmpeg": {
     "audio_bitrate": "320k",
