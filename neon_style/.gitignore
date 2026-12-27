@@ -1,0 +1,6 @@
+# Rendered outputs and intermediate files for the dark neon vector style
+output/
+media_render/
+assets/
+render_log.txt
+__pycache__/

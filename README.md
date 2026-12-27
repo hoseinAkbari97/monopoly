@@ -27,6 +27,19 @@ Animated sequence for the Persian narration about a Monopoly game, using The Qui
 └── README.md             # This file
 ```
 
+## Style Variants
+
+Three separate style folders render the same 117 scene seconds, elements,
+motion and narration with a different look. They do not change the main
+renderer or its output. Each folder has its own `README.md` with run
+commands and details.
+
+| Folder | Style | Output |
+|---|---|---|
+| `paper_style/` | Flat paper cut-out style | `paper_style/output/final_video_paper.mp4` |
+| `three_d_style/` | Lit 3D-look style | `three_d_style/output/final_video_3d.mp4` |
+| `neon_style/` | Dark neon vector style | `neon_style/output/final_video_neon.mp4` |
+
 ## Audio
 - **File**: `part-1.wav`
 - **Duration**: 116.28 seconds (verified via ffprobe)
@@ -92,7 +105,8 @@ The animation is divided into 30 sequential beats covering:
 - `animation`: `{"style": "2d_geometric", "fps": 30}`
 
 ## Rendered Video
-- **File**: `output/final_video.mp4`
+- **Main file**: `output/final_video.mp4`
+- **Dark neon variant**: `neon_style/output/final_video_neon.mp4` (see `neon_style/README.md`)
 - **Duration**: 116.26 seconds (matches `part-1.wav`, 116.28s)
 - **Resolution**: 1920 × 1080 pixels
 - **Frame rate**: 30 fps (3488 frames)
