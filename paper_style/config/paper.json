@@ -6,8 +6,8 @@
   "media_dir": "paper_style/media_render",
   "quality": {
     "name": "max",
-    "width": 3840,
-    "height": 2160,
+    "width": 2560,
+    "height": 1440,
     "fps": 30
   },
   "presets": {
@@ -22,8 +22,8 @@
       "fps": 30
     },
     "max": {
-      "width": 3840,
-      "height": 2160,
+      "width": 2560,
+      "height": 1440,
       "fps": 30
     }
   },

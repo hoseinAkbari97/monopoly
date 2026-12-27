@@ -36,7 +36,7 @@ CREAM = "#E9E0CC"
 PEACH = "#CE8862"
 PEACH_2 = "#C27B56"
 DARK = "#2A1D13"
-CORAL = "#BF3A2B"
+CORAL = "#B22B2E"
 MUSTARD = "#D6A93B"
 TEAL = "#6C7C3B"
 BLUE = "#3E6E9E"
@@ -5781,6 +5781,11 @@ def render_all(cfg, quality_name=None, limit=None, output=None, audio=None):
     cfg_frame_width = width / height * 8.0  # manim frame width at 16:9 ~14.22
     # correct frame width for 16:9 is 14.222 regardless of pixels; use config
     cfg_frame_width = 14.2222
+
+    # give every filled shape a real paper / felt / fabric material,
+    # tone-on-tone cut edges and hand-cut wobbly outlines (Cairo camera patch)
+    import paper_render
+    paper_render.install()
 
     try:
         scene = FilmScene()
