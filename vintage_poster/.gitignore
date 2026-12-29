@@ -1,0 +1,5 @@
+# Rendered outputs and intermediate files for the vintage poster version
+output/
+media_render/
+assets/
+render_log.txt

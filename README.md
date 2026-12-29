@@ -29,7 +29,7 @@ Animated sequence for the Persian narration about a Monopoly game, using The Qui
 
 ## Style Variants
 
-Three separate style folders render the same 117 scene seconds, elements,
+Four separate style folders render the same 117 scene seconds, elements,
 motion and narration with a different look. They do not change the main
 renderer or its output. Each folder has its own `README.md` with run
 commands and details.
@@ -39,6 +39,7 @@ commands and details.
 | `paper_style/` | Flat paper cut-out style | `paper_style/output/final_video_paper.mp4` |
 | `three_d_style/` | Lit 3D-look style | `three_d_style/output/final_video_3d.mp4` |
 | `neon_style/` | Dark neon vector style | `neon_style/output/final_video_neon.mp4` |
+| `vintage_poster/` | 1950s vintage poster style | `vintage_poster/output/final_video_vintage.mp4` |
 
 ## Audio
 - **File**: `part-1.wav`

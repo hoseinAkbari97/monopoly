@@ -1,0 +1,54 @@
+{
+  "project": "monopoly-part1-vintage-poster",
+  "audio": "part-1.wav",
+  "seconds_dir": "scenes/seconds",
+  "output": "vintage_poster/output/final_video_vintage.mp4",
+  "media_dir": "vintage_poster/media_render",
+  "quality": {
+    "name": "max",
+    "width": 2560,
+    "height": 1440,
+    "fps": 30
+  },
+  "presets": {
+    "preview": {
+      "width": 1280,
+      "height": 720,
+      "fps": 30
+    },
+    "high": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30
+    },
+    "max": {
+      "width": 2560,
+      "height": 1440,
+      "fps": 30
+    }
+  },
+  "style": {
+    "background": "#EFE0C0",
+    "paper_texture": true,
+    "shadow": false,
+    "outline_scale": 1.15,
+    "caption_size": 26,
+    "font": "DejaVu Serif",
+    "paper": "#EFE0C0",
+    "ink": "#33261C",
+    "ink_red": "#B23A2E",
+    "ink_mustard": "#D9A227",
+    "ink_teal": "#2E6B6B",
+    "ink_navy": "#28506B",
+    "ink_sage": "#6C8A5E",
+    "halftone_pitch": 0.0,
+    "halftone_opacity": 0.18,
+    "grain_opacity": 0.20,
+    "frame_inset": 0.030
+  },
+  "ffmpeg": {
+    "audio_bitrate": "320k",
+    "video_codec": "libx264",
+    "crf": "15"
+  }
+}
